@@ -70,7 +70,7 @@ export function PlotCard({
             loading={priority ? "eager" : "lazy"}
             decoding="async"
             className={`h-full w-full object-cover transition duration-300 ${
-              isSold ? "grayscale-[60%] opacity-80" : ""
+              isSold ? "grayscale-[25%] opacity-95" : ""
             }`}
           />
         ) : (

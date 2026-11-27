@@ -99,7 +99,7 @@ interface AppStoreContextValue {
   resetMockData: () => void;
 }
 
-const STORAGE_KEY = "plotpulse_mock_state_v3";
+const STORAGE_KEY = "plotpulse_mock_state_v4";
 
 interface PersistedState {
   currentUserId: string | null;
