@@ -19,13 +19,11 @@ import { useAppStore } from "@/lib/store";
 
 const MarketAvgMedianChart = dynamic(
   () =>
-    import("@/components/AnalyticsCharts").then(
-      (m) => m.MarketAvgMedianChart
-    ),
+    import("@/components/AnalyticsCharts").then((m) => m.MarketAvgMedianChart),
   {
     ssr: false,
     loading: () => (
-      <div className="flex h-72 items-center justify-center text-xs text-slate-400">
+      <div className="flex h-72 items-center justify-center text-xs text-zinc-400">
         Loading chart…
       </div>
     ),
@@ -34,13 +32,11 @@ const MarketAvgMedianChart = dynamic(
 
 const MarketTrendLineChart = dynamic(
   () =>
-    import("@/components/AnalyticsCharts").then(
-      (m) => m.MarketTrendLineChart
-    ),
+    import("@/components/AnalyticsCharts").then((m) => m.MarketTrendLineChart),
   {
     ssr: false,
     loading: () => (
-      <div className="flex h-72 items-center justify-center text-xs text-slate-400">
+      <div className="flex h-72 items-center justify-center text-xs text-zinc-400">
         Loading trend chart…
       </div>
     ),
@@ -53,14 +49,20 @@ const MarketSupplyChart = dynamic(
   {
     ssr: false,
     loading: () => (
-      <div className="flex h-64 items-center justify-center text-xs text-slate-400">
+      <div className="flex h-64 items-center justify-center text-xs text-zinc-400">
         Loading supply chart…
       </div>
     ),
   }
 );
 
-const SIZE_BUCKETS = ["all", "5 Marla", "7 Marla", "10 Marla", "1 Kanal"] as const;
+const SIZE_BUCKETS = [
+  "all",
+  "5 Marla",
+  "7 Marla",
+  "10 Marla",
+  "1 Kanal",
+] as const;
 
 export default function AnalyticsPage() {
   const { plots, areas, cities } = useAppStore();
@@ -156,39 +158,39 @@ export default function AnalyticsPage() {
   return (
     <AppShell>
       <div className="space-y-5">
-        {/* Header & Size Filter */}
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <h1 className="text-xl font-bold tracking-tight text-slate-900">
+            <h1 className="text-lg font-semibold tracking-tight text-zinc-900">
               Market Analysis
             </h1>
-            <p className="text-xs text-slate-500">
+            <p className="text-xs text-zinc-500">
               Derived via area-specific marla standards (225 vs 272.25 sq ft).
-              Backed by SQL views & <code>market_stats_daily</code> in production.
+              Backed by SQL views & <code>market_stats_daily</code> in
+              production.
             </p>
           </div>
 
           <button
             type="button"
             onClick={handleExportCsv}
-            className="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-semibold text-slate-700 shadow-xs hover:bg-slate-50"
+            className="inline-flex h-8 items-center justify-center gap-1.5 rounded-lg border border-zinc-200 bg-white px-3 text-xs font-medium text-zinc-700 hover:bg-zinc-50"
           >
-            <Download className="h-4 w-4 text-emerald-700" />
+            <Download className="h-3.5 w-3.5 text-zinc-500" />
             Export CSV
           </button>
         </div>
 
-        {/* Size Bucket Filter Pills */}
+        {/* Size Bucket Filter */}
         <div className="flex flex-wrap gap-1.5">
           {SIZE_BUCKETS.map((bucket) => (
             <button
               key={bucket}
               type="button"
               onClick={() => setSizeBucket(bucket)}
-              className={`rounded-xl border px-3.5 py-2 text-xs font-semibold transition ${
+              className={`h-8 rounded-lg border px-3 text-xs font-medium transition ${
                 sizeBucket === bucket
-                  ? "border-emerald-600 bg-emerald-700 text-white shadow-xs"
-                  : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50"
+                  ? "border-zinc-900 bg-zinc-900 text-white"
+                  : "border-zinc-200 bg-white text-zinc-600 hover:border-zinc-300"
               }`}
             >
               {bucket === "all" ? "All Plot Sizes" : bucket}
@@ -196,40 +198,40 @@ export default function AnalyticsPage() {
           ))}
         </div>
 
-        {/* KPI Cards */}
-        <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-          <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs">
-            <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+        {/* Segmented KPI Strip */}
+        <div className="grid grid-cols-2 divide-x divide-y divide-zinc-200 rounded-xl border border-zinc-200 bg-white lg:grid-cols-4 lg:divide-y-0">
+          <div className="p-4">
+            <div className="text-[11px] font-medium text-zinc-500">
               Sample Size
             </div>
-            <div className="mt-1 text-2xl font-extrabold tabular-nums text-slate-900">
+            <div className="mt-1 text-xl font-semibold tabular-nums text-zinc-900">
               {overallStats.total}
             </div>
-            <div className="mt-0.5 text-xs text-slate-500">
+            <div className="mt-0.5 text-[11px] text-zinc-400">
               {summaries.length} active societies
             </div>
           </div>
 
-          <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs">
-            <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+          <div className="p-4">
+            <div className="text-[11px] font-medium text-zinc-500">
               Median Price / Marla
             </div>
-            <div className="mt-1 text-2xl font-extrabold tabular-nums text-emerald-800">
+            <div className="mt-1 text-xl font-semibold tabular-nums text-zinc-900">
               {formatPKRCompact(overallStats.medianPpm)}
             </div>
-            <div className="mt-0.5 text-xs text-slate-500">
+            <div className="mt-0.5 text-[11px] text-zinc-400">
               Avg: {formatPKRCompact(overallStats.avgPpm)}
             </div>
           </div>
 
-          <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs">
-            <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+          <div className="p-4">
+            <div className="text-[11px] font-medium text-zinc-500">
               Available Supply
             </div>
-            <div className="mt-1 text-2xl font-extrabold tabular-nums text-emerald-700">
+            <div className="mt-1 text-xl font-semibold tabular-nums text-emerald-700">
               {overallStats.available}
             </div>
-            <div className="mt-0.5 text-xs text-slate-500">
+            <div className="mt-0.5 text-[11px] text-zinc-400">
               {overallStats.total > 0
                 ? Math.round((overallStats.available / overallStats.total) * 100)
                 : 0}
@@ -237,14 +239,14 @@ export default function AnalyticsPage() {
             </div>
           </div>
 
-          <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs">
-            <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+          <div className="p-4">
+            <div className="text-[11px] font-medium text-zinc-500">
               Closed / Sold
             </div>
-            <div className="mt-1 text-2xl font-extrabold tabular-nums text-slate-900">
+            <div className="mt-1 text-xl font-semibold tabular-nums text-zinc-900">
               {overallStats.sold}
             </div>
-            <div className="mt-0.5 text-xs text-slate-500">
+            <div className="mt-0.5 text-[11px] text-zinc-400">
               Verified deal records
             </div>
           </div>
@@ -252,23 +254,23 @@ export default function AnalyticsPage() {
 
         {/* Charts Grid */}
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-          <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs sm:p-5">
-            <h2 className="text-sm font-bold text-slate-900">
+          <div className="rounded-xl border border-zinc-200 bg-white p-4 sm:p-5">
+            <h2 className="text-sm font-semibold text-zinc-900">
               Average vs. Median Price / Marla by Area
             </h2>
-            <p className="mb-3 text-xs text-slate-500">
+            <p className="mb-3 text-xs text-zinc-500">
               PKR Lac per Marla ({sizeBucket === "all" ? "all sizes" : sizeBucket})
             </p>
             <MarketAvgMedianChart summaries={summaries} />
           </div>
 
-          <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs sm:p-5">
-            <h2 className="text-sm font-bold text-slate-900">
+          <div className="rounded-xl border border-zinc-200 bg-white p-4 sm:p-5">
+            <h2 className="text-sm font-semibold text-zinc-900">
               Price Trends Over Time per Area
             </h2>
-            <p className="mb-3 text-xs text-slate-500">
-              Monthly movement from append-only <code>price_history</code> (selected
-              comparison areas)
+            <p className="mb-3 text-xs text-zinc-500">
+              Monthly movement from append-only <code>price_history</code>{" "}
+              (selected comparison areas)
             </p>
             <MarketTrendLineChart
               trends={trends}
@@ -278,13 +280,13 @@ export default function AnalyticsPage() {
         </div>
 
         {/* Side-by-Side Area Comparison */}
-        <section className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs sm:p-5">
-          <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+        <section className="rounded-xl border border-zinc-200 bg-white p-4 sm:p-5">
+          <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
             <div>
-              <h2 className="text-sm font-bold text-slate-900">
+              <h2 className="text-sm font-semibold text-zinc-900">
                 Side-by-Side Area Comparison
               </h2>
-              <p className="text-xs text-slate-500">
+              <p className="text-xs text-zinc-500">
                 Select up to 3 societies to compare side-by-side and plot on the
                 trend chart.
               </p>
@@ -297,10 +299,10 @@ export default function AnalyticsPage() {
                     key={a.id}
                     type="button"
                     onClick={() => toggleCompareArea(a.id)}
-                    className={`rounded-xl border px-2.5 py-1 text-xs font-semibold transition ${
+                    className={`h-7 rounded-md border px-2.5 text-[11px] font-medium transition ${
                       selected
-                        ? "border-emerald-600 bg-emerald-50 text-emerald-800"
-                        : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50"
+                        ? "border-zinc-900 bg-zinc-900 text-white"
+                        : "border-zinc-200 bg-white text-zinc-600 hover:border-zinc-300"
                     }`}
                   >
                     {a.name}
@@ -311,7 +313,7 @@ export default function AnalyticsPage() {
           </div>
 
           {comparedSummaries.length === 0 ? (
-            <p className="mt-4 text-xs text-slate-500">
+            <p className="mt-4 text-xs text-zinc-500">
               No listings for the selected society + size combination.
             </p>
           ) : (
@@ -319,44 +321,44 @@ export default function AnalyticsPage() {
               {comparedSummaries.map((item) => (
                 <div
                   key={item.areaId}
-                  className="rounded-xl border border-slate-200 bg-slate-50/70 p-4"
+                  className="rounded-lg border border-zinc-200 bg-zinc-50/60 p-3.5"
                 >
-                  <div className="flex items-start justify-between">
+                  <div className="flex items-start justify-between gap-2">
                     <div>
-                      <div className="text-sm font-bold text-slate-900">
+                      <div className="text-sm font-semibold text-zinc-900">
                         {item.areaName}
                       </div>
-                      <div className="text-[11px] text-slate-500">
+                      <div className="text-[11px] text-zinc-500">
                         {item.cityName} · {item.sqftPerMarla} sq ft/marla
                       </div>
                     </div>
-                    <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2 py-0.5 text-[11px] font-bold text-emerald-800">
+                    <span className="inline-flex items-center gap-0.5 text-[11px] font-semibold text-emerald-700">
                       <TrendingUp className="h-3 w-3" />+{item.trendChangePct}%
                     </span>
                   </div>
 
                   <dl className="mt-3 space-y-1.5 text-xs">
                     <div className="flex justify-between">
-                      <dt className="text-slate-500">Avg / Marla</dt>
-                      <dd className="font-bold tabular-nums text-slate-900">
+                      <dt className="text-zinc-500">Avg / Marla</dt>
+                      <dd className="font-semibold tabular-nums text-zinc-900">
                         {formatPKRCompact(item.avgPricePerMarla)}
                       </dd>
                     </div>
                     <div className="flex justify-between">
-                      <dt className="text-slate-500">Median / Marla</dt>
-                      <dd className="font-bold tabular-nums text-emerald-800">
+                      <dt className="text-zinc-500">Median / Marla</dt>
+                      <dd className="font-semibold tabular-nums text-zinc-900">
                         {formatPKRCompact(item.medianPricePerMarla)}
                       </dd>
                     </div>
                     <div className="flex justify-between">
-                      <dt className="text-slate-500">Avg / Sq Ft</dt>
-                      <dd className="font-semibold tabular-nums text-slate-800">
+                      <dt className="text-zinc-500">Avg / Sq Ft</dt>
+                      <dd className="font-medium tabular-nums text-zinc-700">
                         {formatPKRFull(item.avgPricePerSqFt)}
                       </dd>
                     </div>
-                    <div className="flex justify-between border-t border-slate-200 pt-1.5">
-                      <dt className="text-slate-500">Supply (Avail / Sold)</dt>
-                      <dd className="font-semibold tabular-nums text-slate-900">
+                    <div className="flex justify-between border-t border-zinc-200 pt-1.5">
+                      <dt className="text-zinc-500">Supply (Avail / Sold)</dt>
+                      <dd className="font-medium tabular-nums text-zinc-900">
                         {item.availableCount} avail · {item.soldCount} sold
                       </dd>
                     </div>
@@ -367,12 +369,12 @@ export default function AnalyticsPage() {
           )}
         </section>
 
-        {/* Supply Counts Chart & Table */}
-        <section className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs sm:p-5">
-          <h2 className="text-sm font-bold text-slate-900">
+        {/* Supply Counts Chart */}
+        <section className="rounded-xl border border-zinc-200 bg-white p-4 sm:p-5">
+          <h2 className="text-sm font-semibold text-zinc-900">
             Supply Counts (Available vs. Sold)
           </h2>
-          <p className="mb-3 text-xs text-slate-500">
+          <p className="mb-3 text-xs text-zinc-500">
             Active inventory vs. recorded closed transactions across societies.
           </p>
           <MarketSupplyChart summaries={summaries} />

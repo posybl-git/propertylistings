@@ -9,9 +9,8 @@ import {
   ChevronDown,
   LogOut,
   MapPin,
-  PlusCircle,
+  Plus,
   RotateCcw,
-  ShieldCheck,
   UserCheck,
   Users,
 } from "lucide-react";
@@ -61,9 +60,9 @@ export function AppShell({
 
   if (!hydrated || !currentUser) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-slate-50">
-        <div className="flex items-center gap-3 text-sm font-medium text-slate-600">
-          <div className="h-5 w-5 animate-spin rounded-full border-2 border-emerald-600 border-t-transparent" />
+      <div className="flex min-h-screen items-center justify-center bg-zinc-50">
+        <div className="flex items-center gap-2.5 text-xs font-medium text-zinc-500">
+          <div className="h-4 w-4 animate-spin rounded-full border-2 border-zinc-900 border-t-transparent" />
           Loading workspace…
         </div>
       </div>
@@ -76,7 +75,7 @@ export function AppShell({
 
   const navItems = [
     { href: "/plots", label: "Listings", icon: MapPin },
-    { href: "/plots/new", label: "Add Plot", icon: PlusCircle },
+    { href: "/plots/new", label: "Add Plot", icon: Plus },
     { href: "/analytics", label: "Market", icon: BarChart3 },
     ...(currentUser.role === "admin"
       ? [{ href: "/admin/users", label: "Users", icon: Users }]
@@ -98,20 +97,20 @@ export function AppShell({
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 pb-20 md:pb-8">
-      {/* Top Bar */}
-      <header className="sticky top-0 z-30 border-b border-slate-200 bg-white/95 backdrop-blur">
-        <div className="mx-auto flex h-14 max-w-7xl items-center justify-between px-4 sm:px-6">
-          <div className="flex items-center gap-6">
+    <div className="min-h-screen bg-zinc-50 pb-20 md:pb-10">
+      {/* Minimal Top Bar */}
+      <header className="sticky top-0 z-30 border-b border-zinc-200/80 bg-white/95 backdrop-blur">
+        <div className="mx-auto flex h-14 max-w-6xl items-center justify-between px-4 sm:px-6">
+          <div className="flex items-center gap-8">
             <Link href="/plots" className="flex items-center gap-2.5">
-              <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-700 text-white shadow-sm">
-                <Building2 className="h-4 w-4" />
+              <div className="flex h-7 w-7 items-center justify-center rounded-md bg-zinc-900 text-white">
+                <Building2 className="h-3.5 w-3.5" />
               </div>
-              <div className="leading-tight">
-                <span className="block text-sm font-bold tracking-tight text-slate-900">
+              <div className="flex items-baseline gap-2">
+                <span className="text-sm font-semibold tracking-tight text-zinc-900">
                   PlotPulse PK
                 </span>
-                <span className="hidden text-[10px] font-medium uppercase tracking-wider text-slate-500 sm:block">
+                <span className="hidden text-[11px] text-zinc-400 sm:inline">
                   Islamabad · Rawalpindi
                 </span>
               </div>
@@ -124,18 +123,16 @@ export function AppShell({
                   item.href === "/plots"
                     ? pathname === "/plots"
                     : pathname.startsWith(item.href);
-                const Icon = item.icon;
                 return (
                   <Link
                     key={item.href}
                     href={item.href}
-                    className={`flex items-center gap-2 rounded-lg px-3 py-1.5 text-sm font-medium transition ${
+                    className={`rounded-md px-2.5 py-1.5 text-[13px] font-medium transition ${
                       active
-                        ? "bg-emerald-50 text-emerald-800"
-                        : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"
+                        ? "bg-zinc-100 text-zinc-900"
+                        : "text-zinc-500 hover:bg-zinc-50 hover:text-zinc-900"
                     }`}
                   >
-                    <Icon className="h-4 w-4" />
                     {item.label}
                   </Link>
                 );
@@ -143,43 +140,36 @@ export function AppShell({
             </nav>
           </div>
 
-          <div className="flex items-center gap-2">
-            <span
-              className={`hidden rounded-full border px-2.5 py-0.5 text-[11px] font-medium sm:inline-flex ${
-                dataMode === "mock"
-                  ? "border-amber-200 bg-amber-50 text-amber-800"
-                  : "border-emerald-200 bg-emerald-50 text-emerald-800"
-              }`}
-            >
+          <div className="flex items-center gap-3">
+            <span className="hidden items-center gap-1.5 text-[11px] font-medium text-zinc-500 sm:inline-flex">
+              <span
+                className={`h-1.5 w-1.5 rounded-full ${
+                  dataMode === "mock" ? "bg-amber-500" : "bg-emerald-500"
+                }`}
+              />
               {dataMode === "mock" ? "Mock Data Mode" : "Supabase Live"}
             </span>
 
-            {/* Demo User Switcher */}
             <div className="relative">
               <button
                 type="button"
                 onClick={() => setSwitcherOpen((o) => !o)}
-                className="flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-left text-xs shadow-xs transition hover:border-slate-300 hover:bg-slate-50"
+                className="flex items-center gap-2 rounded-lg border border-zinc-200 bg-white px-2.5 py-1 text-left text-xs transition hover:border-zinc-300"
               >
-                <div className="flex h-6 w-6 items-center justify-center rounded-full bg-emerald-100 text-[11px] font-bold text-emerald-800">
+                <span className="flex h-5 w-5 items-center justify-center rounded-full bg-zinc-900 text-[10px] font-semibold text-white">
                   {currentUser.name
                     .split(" ")
                     .map((n) => n[0])
                     .join("")
                     .slice(0, 2)}
-                </div>
-                <div className="hidden sm:block">
-                  <div className="font-semibold text-slate-900 leading-none">
-                    {currentUser.name}
-                  </div>
-                  <div className="mt-0.5 flex items-center gap-1 text-[10px] uppercase tracking-wider text-slate-500">
-                    {currentUser.role === "admin" && (
-                      <ShieldCheck className="h-3 w-3 text-emerald-700" />
-                    )}
-                    {currentUser.role}
-                  </div>
-                </div>
-                <ChevronDown className="h-3.5 w-3.5 text-slate-400" />
+                </span>
+                <span className="hidden font-medium text-zinc-800 sm:inline">
+                  {currentUser.name}
+                </span>
+                <span className="hidden text-[11px] text-zinc-400 sm:inline">
+                  · {currentUser.role}
+                </span>
+                <ChevronDown className="h-3.5 w-3.5 text-zinc-400" />
               </button>
 
               {switcherOpen && (
@@ -188,19 +178,19 @@ export function AppShell({
                     className="fixed inset-0 z-40"
                     onClick={() => setSwitcherOpen(false)}
                   />
-                  <div className="absolute right-0 z-50 mt-2 w-72 rounded-xl border border-slate-200 bg-white p-2 shadow-lg">
-                    <div className="border-b border-slate-100 px-2.5 py-2">
-                      <p className="text-xs font-semibold text-slate-900">
-                        Signed in as {currentUser.name}
+                  <div className="absolute right-0 z-50 mt-1.5 w-68 rounded-xl border border-zinc-200 bg-white p-1.5 shadow-lg">
+                    <div className="border-b border-zinc-100 px-2.5 py-2">
+                      <p className="text-xs font-semibold text-zinc-900">
+                        {currentUser.name}
                       </p>
-                      <p className="text-[11px] text-slate-500">
+                      <p className="text-[11px] text-zinc-500">
                         {currentUser.email} · {currentUser.role.toUpperCase()}
                       </p>
                     </div>
 
                     {dataMode === "mock" && (
-                      <div className="py-1.5">
-                        <p className="px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-slate-400">
+                      <div className="py-1">
+                        <p className="px-2.5 py-1 text-[10px] font-medium uppercase tracking-wider text-zinc-400">
                           Switch Demo Persona
                         </p>
                         {users.map((u) => (
@@ -208,39 +198,39 @@ export function AppShell({
                             key={u.id}
                             type="button"
                             onClick={() => handleSwitchUser(u.id)}
-                            className={`flex w-full items-center justify-between rounded-lg px-2.5 py-2 text-left text-xs transition ${
+                            className={`flex w-full items-center justify-between rounded-md px-2.5 py-1.5 text-left text-xs transition ${
                               u.id === currentUser.id
-                                ? "bg-emerald-50 text-emerald-900"
-                                : "hover:bg-slate-50 text-slate-700"
+                                ? "bg-zinc-100 text-zinc-900"
+                                : "text-zinc-600 hover:bg-zinc-50"
                             }`}
                           >
                             <div>
-                              <div className="font-medium flex items-center gap-1.5">
+                              <div className="flex items-center gap-1.5 font-medium">
                                 {u.name}
                                 {!u.isActive && (
-                                  <span className="rounded bg-rose-100 px-1.5 py-0.5 text-[10px] font-semibold text-rose-700">
+                                  <span className="text-[10px] text-rose-600">
                                     Inactive
                                   </span>
                                 )}
                                 {u.mustChangePassword && u.isActive && (
-                                  <span className="rounded bg-amber-100 px-1.5 py-0.5 text-[10px] font-semibold text-amber-800">
+                                  <span className="text-[10px] text-amber-600">
                                     Temp PW
                                   </span>
                                 )}
                               </div>
-                              <div className="text-[11px] text-slate-500">
+                              <div className="text-[11px] text-zinc-400">
                                 {u.role} · {u.email}
                               </div>
                             </div>
                             {u.id === currentUser.id && (
-                              <UserCheck className="h-4 w-4 text-emerald-700" />
+                              <UserCheck className="h-3.5 w-3.5 text-zinc-900" />
                             )}
                           </button>
                         ))}
                       </div>
                     )}
 
-                    <div className="border-t border-slate-100 pt-1.5 flex flex-col gap-1">
+                    <div className="flex flex-col gap-0.5 border-t border-zinc-100 pt-1">
                       {dataMode === "mock" && (
                         <button
                           type="button"
@@ -248,7 +238,7 @@ export function AppShell({
                             resetMockData();
                             setSwitcherOpen(false);
                           }}
-                          className="flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-xs font-medium text-slate-600 hover:bg-slate-100"
+                          className="flex w-full items-center gap-2 rounded-md px-2.5 py-1.5 text-xs text-zinc-600 hover:bg-zinc-50"
                         >
                           <RotateCcw className="h-3.5 w-3.5" />
                           Reset mock dataset
@@ -261,7 +251,7 @@ export function AppShell({
                           await signOut();
                           router.push("/login");
                         }}
-                        className="flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-xs font-medium text-rose-600 hover:bg-rose-50"
+                        className="flex w-full items-center gap-2 rounded-md px-2.5 py-1.5 text-xs text-rose-600 hover:bg-rose-50"
                       >
                         <LogOut className="h-3.5 w-3.5" />
                         Sign out
@@ -276,20 +266,20 @@ export function AppShell({
       </header>
 
       {switchBanner && (
-        <div className="mx-auto mt-3 max-w-7xl px-4 sm:px-6">
-          <div className="rounded-lg border border-rose-200 bg-rose-50 px-4 py-2.5 text-xs font-medium text-rose-800">
+        <div className="mx-auto mt-3 max-w-6xl px-4 sm:px-6">
+          <div className="rounded-lg border border-rose-200 bg-rose-50 px-3.5 py-2 text-xs text-rose-800">
             {switchBanner}
           </div>
         </div>
       )}
 
       {/* Main Content */}
-      <main className="mx-auto max-w-7xl px-4 py-5 sm:px-6">{children}</main>
+      <main className="mx-auto max-w-6xl px-4 py-6 sm:px-6">{children}</main>
 
       {/* Mobile Bottom Navigation */}
-      <nav className="fixed inset-x-0 bottom-0 z-30 border-t border-slate-200 bg-white/95 backdrop-blur md:hidden">
+      <nav className="fixed inset-x-0 bottom-0 z-30 border-t border-zinc-200 bg-white/95 backdrop-blur md:hidden">
         <div
-          className={`grid h-16 ${
+          className={`grid h-15 ${
             navItems.length === 4 ? "grid-cols-4" : "grid-cols-3"
           }`}
         >
@@ -303,13 +293,13 @@ export function AppShell({
               <Link
                 key={item.href}
                 href={item.href}
-                className={`flex flex-col items-center justify-center gap-1 text-[11px] font-medium transition ${
-                  active ? "text-emerald-700" : "text-slate-500"
+                className={`flex flex-col items-center justify-center gap-0.5 text-[11px] font-medium transition ${
+                  active ? "text-zinc-900" : "text-zinc-400"
                 }`}
               >
                 <Icon
-                  className={`h-5 w-5 ${
-                    active ? "stroke-[2.25]" : "stroke-[1.75]"
+                  className={`h-4.5 w-4.5 ${
+                    active ? "stroke-[2.2]" : "stroke-[1.75]"
                   }`}
                 />
                 <span>{item.label}</span>

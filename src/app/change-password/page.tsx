@@ -48,65 +48,65 @@ export default function ChangePasswordPage() {
   };
 
   return (
-    <div className="flex min-h-screen flex-col justify-center bg-slate-50 px-4 py-10">
-      <div className="mx-auto w-full max-w-md rounded-2xl border border-slate-200 bg-white p-6 shadow-xs">
-        <div className="flex items-center gap-3">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-amber-100 text-amber-800">
-            <KeyRound className="h-5 w-5" />
+    <div className="flex min-h-screen flex-col justify-center bg-zinc-50 px-4 py-10">
+      <div className="mx-auto w-full max-w-sm rounded-xl border border-zinc-200 bg-white p-5">
+        <div className="flex items-center gap-2.5">
+          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-zinc-100 text-zinc-900">
+            <KeyRound className="h-4 w-4" />
           </div>
           <div>
-            <h1 className="text-lg font-bold text-slate-900">
+            <h1 className="text-sm font-semibold text-zinc-900">
               Password Change Required
             </h1>
-            <p className="text-xs text-slate-500">
+            <p className="text-[11px] text-zinc-500">
               First-login security gate for {currentUser.email}
             </p>
           </div>
         </div>
 
-        <p className="mt-4 rounded-xl border border-amber-200 bg-amber-50 px-3.5 py-2.5 text-xs text-amber-900">
+        <p className="mt-3.5 rounded-lg border border-zinc-200 bg-zinc-50 px-3 py-2 text-[11px] text-zinc-600">
           Your account was created with an administrator temporary password (
           <code>must_change_password = true</code>). Set a personal password to
           unlock listings and analytics.
         </p>
 
-        <form onSubmit={handleSubmit} className="mt-5 space-y-4">
+        <form onSubmit={handleSubmit} className="mt-4 space-y-3.5">
           <div>
-            <label className="mb-1.5 block text-xs font-semibold text-slate-700">
+            <label className="mb-1 block text-xs font-medium text-zinc-700">
               New Password (min 8 chars, letters + numbers)
             </label>
             <div className="relative">
-              <Lock className="pointer-events-none absolute left-3 top-3 h-4 w-4 text-slate-400" />
+              <Lock className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-zinc-400" />
               <input
                 type="password"
                 value={newPassword}
                 onChange={(e) => setNewPassword(e.target.value)}
                 placeholder="Enter new password"
-                className="w-full rounded-xl border border-slate-200 py-2.5 pl-9 pr-3 text-sm outline-none focus:border-emerald-600 focus:ring-2 focus:ring-emerald-600/15"
+                className="h-9 w-full rounded-lg border border-zinc-200 pl-9 pr-3 text-sm outline-none focus:border-zinc-900"
                 required
               />
             </div>
           </div>
 
           <div>
-            <label className="mb-1.5 block text-xs font-semibold text-slate-700">
+            <label className="mb-1 block text-xs font-medium text-zinc-700">
               Confirm New Password
             </label>
             <div className="relative">
-              <ShieldCheck className="pointer-events-none absolute left-3 top-3 h-4 w-4 text-slate-400" />
+              <ShieldCheck className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-zinc-400" />
               <input
                 type="password"
                 value={confirmPassword}
                 onChange={(e) => setConfirmPassword(e.target.value)}
                 placeholder="Re-enter new password"
-                className="w-full rounded-xl border border-slate-200 py-2.5 pl-9 pr-3 text-sm outline-none focus:border-emerald-600 focus:ring-2 focus:ring-emerald-600/15"
+                className="h-9 w-full rounded-lg border border-zinc-200 pl-9 pr-3 text-sm outline-none focus:border-zinc-900"
                 required
               />
             </div>
           </div>
 
           {error && (
-            <div className="rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2 text-xs font-medium text-rose-800">
+            <div className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-700">
               {error}
             </div>
           )}
@@ -114,17 +114,17 @@ export default function ChangePasswordPage() {
           <div className="flex items-center gap-2 pt-1">
             <button
               type="button"
-              onClick={() => {
-                signOut();
+              onClick={async () => {
+                await signOut();
                 router.push("/login");
               }}
-              className="rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-50"
+              className="h-9 rounded-lg border border-zinc-200 px-3.5 text-xs font-medium text-zinc-700 hover:bg-zinc-50"
             >
               Sign out
             </button>
             <button
               type="submit"
-              className="flex-1 rounded-xl bg-emerald-700 px-4 py-2.5 text-sm font-semibold text-white hover:bg-emerald-800"
+              className="h-9 flex-1 rounded-lg bg-zinc-900 px-4 text-xs font-medium text-white hover:bg-zinc-800"
             >
               Save Password & Continue
             </button>

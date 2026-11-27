@@ -6,7 +6,7 @@ import {
   AlertTriangle,
   ArrowLeft,
   Camera,
-  CheckCircle2,
+  Check,
   Info,
   Ruler,
   Trash2,
@@ -120,8 +120,7 @@ export function PlotForm({ existingPlot }: PlotFormProps) {
   );
 
   const duplicatePlot = useMemo(
-    () =>
-      findDuplicatePlot(areaId, blockId, plotNumber, existingPlot?.id),
+    () => findDuplicatePlot(areaId, blockId, plotNumber, existingPlot?.id),
     [findDuplicatePlot, areaId, blockId, plotNumber, existingPlot?.id]
   );
 
@@ -218,42 +217,46 @@ export function PlotForm({ existingPlot }: PlotFormProps) {
     router.push("/plots");
   };
 
+  const fieldCls =
+    "h-9 w-full rounded-lg border border-zinc-200 bg-white px-3 text-sm text-zinc-900 outline-none transition focus:border-zinc-900";
+
   return (
-    <form onSubmit={handleSubmit} className="mx-auto max-w-2xl space-y-5">
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-2.5">
-          <button
-            type="button"
-            onClick={() => router.back()}
-            className="flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-600 hover:bg-slate-50"
-          >
-            <ArrowLeft className="h-4 w-4" />
-          </button>
-          <div>
-            <h1 className="text-xl font-bold tracking-tight text-slate-900">
-              {existingPlot ? `Edit Plot ${existingPlot.plotNumber}` : "Record Plot Listing"}
-            </h1>
-            <p className="text-xs text-slate-500">
-              Dimensions & sq ft are stored as source of truth; marla adapts per society.
-            </p>
-          </div>
+    <form onSubmit={handleSubmit} className="mx-auto max-w-2xl space-y-4">
+      <div className="flex items-center gap-2.5">
+        <button
+          type="button"
+          onClick={() => router.back()}
+          className="flex h-8 w-8 items-center justify-center rounded-lg border border-zinc-200 bg-white text-zinc-600 hover:bg-zinc-50"
+        >
+          <ArrowLeft className="h-4 w-4" />
+        </button>
+        <div>
+          <h1 className="text-lg font-semibold tracking-tight text-zinc-900">
+            {existingPlot
+              ? `Edit Plot ${existingPlot.plotNumber}`
+              : "Record Plot Listing"}
+          </h1>
+          <p className="text-xs text-zinc-500">
+            Dimensions & sq ft are stored as source of truth; marla adapts per
+            society.
+          </p>
         </div>
       </div>
 
       {/* Section 1: Cascading Location */}
-      <section className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs sm:p-5">
-        <h2 className="text-xs font-bold uppercase tracking-wider text-slate-500">
+      <section className="rounded-xl border border-zinc-200 bg-white p-4 sm:p-5">
+        <h2 className="text-[11px] font-semibold uppercase tracking-wider text-zinc-400">
           1. Location (Cascading Lookup)
         </h2>
         <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-3">
           <div>
-            <label className="mb-1 block text-xs font-semibold text-slate-700">
+            <label className="mb-1 block text-xs font-medium text-zinc-700">
               City
             </label>
             <select
               value={cityId}
               onChange={(e) => handleCityChange(Number(e.target.value))}
-              className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm outline-none focus:border-emerald-600"
+              className={fieldCls}
             >
               {cities.map((c) => (
                 <option key={c.id} value={c.id}>
@@ -264,13 +267,13 @@ export function PlotForm({ existingPlot }: PlotFormProps) {
           </div>
 
           <div>
-            <label className="mb-1 block text-xs font-semibold text-slate-700">
+            <label className="mb-1 block text-xs font-medium text-zinc-700">
               Area / Society
             </label>
             <select
               value={areaId}
               onChange={(e) => handleAreaChange(Number(e.target.value))}
-              className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm outline-none focus:border-emerald-600"
+              className={fieldCls}
             >
               {filteredAreas.map((a) => (
                 <option key={a.id} value={a.id}>
@@ -279,20 +282,24 @@ export function PlotForm({ existingPlot }: PlotFormProps) {
               ))}
             </select>
             {selectedArea && (
-              <p className="mt-1 text-[11px] text-slate-500">
-                Standard: <span className="font-semibold">{selectedArea.sqftPerMarla} sq ft</span> / marla
+              <p className="mt-1 text-[11px] text-zinc-500">
+                Standard:{" "}
+                <span className="font-medium text-zinc-700">
+                  {selectedArea.sqftPerMarla} sq ft
+                </span>{" "}
+                / marla
               </p>
             )}
           </div>
 
           <div>
-            <label className="mb-1 block text-xs font-semibold text-slate-700">
+            <label className="mb-1 block text-xs font-medium text-zinc-700">
               Phase / Block / Sector
             </label>
             <select
               value={blockId}
               onChange={(e) => setBlockId(Number(e.target.value))}
-              className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm outline-none focus:border-emerald-600"
+              className={fieldCls}
             >
               {filteredBlocks.map((b) => (
                 <option key={b.id} value={b.id}>
@@ -304,7 +311,7 @@ export function PlotForm({ existingPlot }: PlotFormProps) {
         </div>
 
         <div className="mt-3">
-          <label className="mb-1 block text-xs font-semibold text-slate-700">
+          <label className="mb-1 block text-xs font-medium text-zinc-700">
             Plot Number
           </label>
           <input
@@ -312,13 +319,13 @@ export function PlotForm({ existingPlot }: PlotFormProps) {
             value={plotNumber}
             onChange={(e) => setPlotNumber(e.target.value)}
             placeholder="e.g. EX-142, A-88, 214"
-            className="w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm outline-none focus:border-emerald-600"
+            className={fieldCls}
             required
           />
         </div>
 
         {duplicatePlot && (
-          <div className="mt-3 flex items-start gap-2.5 rounded-xl border border-amber-300 bg-amber-50 px-3.5 py-2.5 text-xs text-amber-900">
+          <div className="mt-3 flex items-start gap-2 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-900">
             <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" />
             <div>
               <span className="font-semibold">Duplicate warning:</span> Plot{" "}
@@ -333,12 +340,12 @@ export function PlotForm({ existingPlot }: PlotFormProps) {
       </section>
 
       {/* Section 2: Size Presets & Dimensions */}
-      <section className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs sm:p-5">
+      <section className="rounded-xl border border-zinc-200 bg-white p-4 sm:p-5">
         <div className="flex items-center justify-between">
-          <h2 className="text-xs font-bold uppercase tracking-wider text-slate-500">
+          <h2 className="text-[11px] font-semibold uppercase tracking-wider text-zinc-400">
             2. Plot Size & Dimensions
           </h2>
-          <span className="inline-flex items-center gap-1 text-[11px] font-medium text-slate-500">
+          <span className="inline-flex items-center gap-1 text-[11px] text-zinc-400">
             <Ruler className="h-3.5 w-3.5" />
             Length × Width (ft)
           </span>
@@ -353,14 +360,18 @@ export function PlotForm({ existingPlot }: PlotFormProps) {
                 key={preset.id}
                 type="button"
                 onClick={() => applyPreset(preset.lengthFt, preset.widthFt)}
-                className={`rounded-xl border px-3 py-2 text-left transition ${
+                className={`rounded-lg border px-3 py-2 text-left transition ${
                   isSelected
-                    ? "border-emerald-600 bg-emerald-50 text-emerald-900 ring-1 ring-emerald-600"
-                    : "border-slate-200 bg-slate-50/70 text-slate-700 hover:bg-slate-100"
+                    ? "border-zinc-900 bg-zinc-900 text-white"
+                    : "border-zinc-200 bg-white text-zinc-700 hover:border-zinc-300"
                 }`}
               >
-                <div className="text-xs font-bold">{preset.label}</div>
-                <div className="text-[11px] text-slate-500">
+                <div className="text-xs font-semibold">{preset.label}</div>
+                <div
+                  className={`text-[11px] ${
+                    isSelected ? "text-zinc-300" : "text-zinc-500"
+                  }`}
+                >
                   {preset.dimensionLabel} ft
                 </div>
               </button>
@@ -370,7 +381,7 @@ export function PlotForm({ existingPlot }: PlotFormProps) {
 
         <div className="mt-3 grid grid-cols-2 gap-3">
           <div>
-            <label className="mb-1 block text-xs font-semibold text-slate-700">
+            <label className="mb-1 block text-xs font-medium text-zinc-700">
               Width (ft)
             </label>
             <input
@@ -379,12 +390,12 @@ export function PlotForm({ existingPlot }: PlotFormProps) {
               min="1"
               value={widthFt}
               onChange={(e) => setWidthFt(e.target.value)}
-              className="w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm tabular-nums outline-none focus:border-emerald-600"
+              className={`${fieldCls} tabular-nums`}
               required
             />
           </div>
           <div>
-            <label className="mb-1 block text-xs font-semibold text-slate-700">
+            <label className="mb-1 block text-xs font-medium text-zinc-700">
               Length (ft)
             </label>
             <input
@@ -393,7 +404,7 @@ export function PlotForm({ existingPlot }: PlotFormProps) {
               min="1"
               value={lengthFt}
               onChange={(e) => setLengthFt(e.target.value)}
-              className="w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm tabular-nums outline-none focus:border-emerald-600"
+              className={`${fieldCls} tabular-nums`}
               required
             />
           </div>
@@ -401,14 +412,14 @@ export function PlotForm({ existingPlot }: PlotFormProps) {
       </section>
 
       {/* Section 3: Pricing & Live Auto-Calculation */}
-      <section className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs sm:p-5">
-        <h2 className="text-xs font-bold uppercase tracking-wider text-slate-500">
+      <section className="rounded-xl border border-zinc-200 bg-white p-4 sm:p-5">
+        <h2 className="text-[11px] font-semibold uppercase tracking-wider text-zinc-400">
           3. Pricing & Auto-Calculations
         </h2>
 
         <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
           <div>
-            <label className="mb-1 block text-xs font-semibold text-slate-700">
+            <label className="mb-1 block text-xs font-medium text-zinc-700">
               Recorded / Deal Price (PKR)
             </label>
             <input
@@ -417,18 +428,18 @@ export function PlotForm({ existingPlot }: PlotFormProps) {
               step="10000"
               value={priceStr}
               onChange={(e) => setPriceStr(e.target.value)}
-              className="w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm tabular-nums outline-none focus:border-emerald-600"
+              className={`${fieldCls} tabular-nums`}
               required
             />
-            <div className="mt-1 flex items-center justify-between text-[11px] text-slate-500">
+            <div className="mt-1.5 flex items-center justify-between text-[11px] text-zinc-500">
               <span>{formatPKRCompact(parsedPrice)}</span>
-              <div className="flex gap-1.5">
+              <div className="flex gap-1">
                 {[50, 80, 120, 250].map((lac) => (
                   <button
                     key={lac}
                     type="button"
                     onClick={() => setPriceStr(String(lac * 100000))}
-                    className="rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-medium text-slate-700 hover:bg-slate-200"
+                    className="rounded border border-zinc-200 px-1.5 py-0.5 text-[10px] font-medium text-zinc-600 hover:bg-zinc-100"
                   >
                     {lac >= 100 ? `${lac / 100}Cr` : `${lac}L`}
                   </button>
@@ -438,7 +449,7 @@ export function PlotForm({ existingPlot }: PlotFormProps) {
           </div>
 
           <div>
-            <label className="mb-1 block text-xs font-semibold text-slate-700">
+            <label className="mb-1 block text-xs font-medium text-zinc-700">
               Asking Price (PKR, optional)
             </label>
             <input
@@ -448,10 +459,10 @@ export function PlotForm({ existingPlot }: PlotFormProps) {
               value={askingPriceStr}
               onChange={(e) => setAskingPriceStr(e.target.value)}
               placeholder="e.g. 8200000"
-              className="w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm tabular-nums outline-none focus:border-emerald-600"
+              className={`${fieldCls} tabular-nums`}
             />
             {parsedAsking ? (
-              <p className="mt-1 text-[11px] text-slate-500">
+              <p className="mt-1 text-[11px] text-zinc-500">
                 {formatPKRCompact(parsedAsking)}
               </p>
             ) : null}
@@ -460,7 +471,7 @@ export function PlotForm({ existingPlot }: PlotFormProps) {
 
         {existingPlot && existingPlot.price !== parsedPrice && (
           <div className="mt-3">
-            <label className="mb-1 block text-xs font-semibold text-emerald-800">
+            <label className="mb-1 block text-xs font-medium text-zinc-800">
               Price History Note (price changed from{" "}
               {formatPKRCompact(existingPlot.price)})
             </label>
@@ -469,63 +480,62 @@ export function PlotForm({ existingPlot }: PlotFormProps) {
               value={priceChangeNote}
               onChange={(e) => setPriceChangeNote(e.target.value)}
               placeholder="e.g. Revised dealer demand / Final closed deal"
-              className="w-full rounded-xl border border-emerald-200 bg-emerald-50/40 px-3 py-2 text-xs outline-none focus:border-emerald-600"
+              className={fieldCls}
             />
           </div>
         )}
 
-        {/* Live Calculated Banner */}
-        <div className="mt-4 grid grid-cols-2 gap-2.5 rounded-xl border border-emerald-200 bg-emerald-50/70 p-3.5 sm:grid-cols-4">
-          <div>
-            <div className="text-[10px] font-semibold uppercase tracking-wider text-emerald-800/70">
+        {/* Calm Live Calculated Banner */}
+        <div className="mt-4 grid grid-cols-2 divide-x divide-y divide-zinc-200 rounded-lg border border-zinc-200 bg-zinc-50 sm:grid-cols-4 sm:divide-y-0">
+          <div className="p-3">
+            <div className="text-[10px] font-medium uppercase tracking-wider text-zinc-400">
               Total Sq Ft
             </div>
-            <div className="mt-0.5 text-sm font-bold tabular-nums text-emerald-950">
+            <div className="mt-0.5 text-sm font-semibold tabular-nums text-zinc-900">
               {metrics.sqFt.toLocaleString()} sq ft
             </div>
           </div>
-          <div>
-            <div className="text-[10px] font-semibold uppercase tracking-wider text-emerald-800/70">
+          <div className="p-3">
+            <div className="text-[10px] font-medium uppercase tracking-wider text-zinc-400">
               Derived Marla
             </div>
-            <div className="mt-0.5 text-sm font-bold tabular-nums text-emerald-950">
+            <div className="mt-0.5 text-sm font-semibold tabular-nums text-zinc-900">
               {metrics.marlaLabel} ({metrics.marlas.toFixed(2)})
             </div>
           </div>
-          <div>
-            <div className="text-[10px] font-semibold uppercase tracking-wider text-emerald-800/70">
+          <div className="p-3">
+            <div className="text-[10px] font-medium uppercase tracking-wider text-zinc-400">
               Price / Marla
             </div>
-            <div className="mt-0.5 text-sm font-bold tabular-nums text-emerald-950">
+            <div className="mt-0.5 text-sm font-semibold tabular-nums text-zinc-900">
               {formatPKRCompact(metrics.pricePerMarla)}
             </div>
           </div>
-          <div>
-            <div className="text-[10px] font-semibold uppercase tracking-wider text-emerald-800/70">
+          <div className="p-3">
+            <div className="text-[10px] font-medium uppercase tracking-wider text-zinc-400">
               Price / Sq Ft
             </div>
-            <div className="mt-0.5 text-sm font-bold tabular-nums text-emerald-950">
+            <div className="mt-0.5 text-sm font-semibold tabular-nums text-zinc-900">
               {formatPKRFull(metrics.pricePerSqFt)}
             </div>
           </div>
         </div>
 
-        {/* Price Sanity Warnings */}
         {sanityAlerts.length > 0 && (
           <div className="mt-3 space-y-2">
             {sanityAlerts.map((alert, i) => (
               <div
                 key={i}
-                className={`flex items-start gap-2 rounded-xl border px-3.5 py-2.5 text-xs ${
+                className={`flex items-start gap-2 rounded-lg border px-3 py-2 text-xs ${
                   alert.type === "warning"
-                    ? "border-amber-300 bg-amber-50 text-amber-900"
-                    : "border-sky-200 bg-sky-50 text-sky-900"
+                    ? "border-amber-200 bg-amber-50 text-amber-900"
+                    : "border-zinc-200 bg-zinc-50 text-zinc-700"
                 }`}
               >
                 {alert.type === "warning" ? (
-                  <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" />
+                  <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-600" />
                 ) : (
-                  <Info className="mt-0.5 h-4 w-4 shrink-0 text-sky-600" />
+                  <Info className="mt-0.5 h-3.5 w-3.5 shrink-0 text-zinc-500" />
                 )}
                 <div>
                   <span className="font-semibold">{alert.title}:</span>{" "}
@@ -538,14 +548,14 @@ export function PlotForm({ existingPlot }: PlotFormProps) {
       </section>
 
       {/* Section 4: Status, Features, Contact, Notes & Optional Photos */}
-      <section className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs sm:p-5">
-        <h2 className="text-xs font-bold uppercase tracking-wider text-slate-500">
+      <section className="rounded-xl border border-zinc-200 bg-white p-4 sm:p-5">
+        <h2 className="text-[11px] font-semibold uppercase tracking-wider text-zinc-400">
           4. Status, Features & Notes
         </h2>
 
         <div className="mt-3 grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div>
-            <label className="mb-1.5 block text-xs font-semibold text-slate-700">
+            <label className="mb-1.5 block text-xs font-medium text-zinc-700">
               Listing Status
             </label>
             <div className="grid grid-cols-2 gap-2">
@@ -554,12 +564,10 @@ export function PlotForm({ existingPlot }: PlotFormProps) {
                   key={st}
                   type="button"
                   onClick={() => setStatus(st)}
-                  className={`rounded-xl border py-2 text-xs font-semibold capitalize transition ${
+                  className={`h-9 rounded-lg border text-xs font-medium capitalize transition ${
                     status === st
-                      ? st === "available"
-                        ? "border-emerald-600 bg-emerald-50 text-emerald-800"
-                        : "border-slate-800 bg-slate-900 text-white"
-                      : "border-slate-200 bg-white text-slate-600"
+                      ? "border-zinc-900 bg-zinc-900 text-white"
+                      : "border-zinc-200 bg-white text-zinc-600 hover:border-zinc-300"
                   }`}
                 >
                   {st}
@@ -569,10 +577,10 @@ export function PlotForm({ existingPlot }: PlotFormProps) {
           </div>
 
           <div>
-            <label className="mb-1.5 block text-xs font-semibold text-slate-700">
+            <label className="mb-1.5 block text-xs font-medium text-zinc-700">
               Plot Features
             </label>
-            <div className="flex flex-wrap gap-2">
+            <div className="flex flex-wrap gap-1.5">
               {[
                 { key: "corner", label: "Corner", val: corner, set: setCorner },
                 {
@@ -592,10 +600,10 @@ export function PlotForm({ existingPlot }: PlotFormProps) {
                   key={feat.key}
                   type="button"
                   onClick={() => feat.set(!feat.val)}
-                  className={`rounded-xl border px-3 py-2 text-xs font-semibold transition ${
+                  className={`h-9 rounded-lg border px-3 text-xs font-medium transition ${
                     feat.val
-                      ? "border-emerald-600 bg-emerald-50 text-emerald-800"
-                      : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50"
+                      ? "border-zinc-900 bg-zinc-900 text-white"
+                      : "border-zinc-200 bg-white text-zinc-600 hover:border-zinc-300"
                   }`}
                 >
                   {feat.label}
@@ -607,7 +615,7 @@ export function PlotForm({ existingPlot }: PlotFormProps) {
 
         <div className="mt-4 space-y-3">
           <div>
-            <label className="mb-1 block text-xs font-semibold text-slate-700">
+            <label className="mb-1 block text-xs font-medium text-zinc-700">
               Dealer / Owner Contact
             </label>
             <input
@@ -615,12 +623,12 @@ export function PlotForm({ existingPlot }: PlotFormProps) {
               value={contact}
               onChange={(e) => setContact(e.target.value)}
               placeholder="e.g. 0300-5123490 (Tariq Estate)"
-              className="w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm outline-none focus:border-emerald-600"
+              className={fieldCls}
             />
           </div>
 
           <div>
-            <label className="mb-1 block text-xs font-semibold text-slate-700">
+            <label className="mb-1 block text-xs font-medium text-zinc-700">
               Notes
             </label>
             <textarea
@@ -628,19 +636,19 @@ export function PlotForm({ existingPlot }: PlotFormProps) {
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
               placeholder="Level, possession status, street width, approach, NDC notes…"
-              className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm outline-none focus:border-emerald-600"
+              className="w-full rounded-lg border border-zinc-200 px-3 py-2 text-sm text-zinc-900 outline-none focus:border-zinc-900"
             />
           </div>
 
           <div>
-            <label className="mb-1.5 block text-xs font-semibold text-slate-700">
+            <label className="mb-1.5 block text-xs font-medium text-zinc-700">
               Optional Photos (client preview; compressed before Storage upload)
             </label>
-            <div className="flex flex-wrap items-center gap-2.5">
+            <div className="flex flex-wrap items-center gap-2">
               {photos.map((src, idx) => (
                 <div
                   key={idx}
-                  className="relative h-16 w-16 overflow-hidden rounded-xl border border-slate-200"
+                  className="relative h-16 w-16 overflow-hidden rounded-lg border border-zinc-200"
                 >
                   <img
                     src={src}
@@ -652,15 +660,15 @@ export function PlotForm({ existingPlot }: PlotFormProps) {
                     onClick={() =>
                       setPhotos((prev) => prev.filter((_, i) => i !== idx))
                     }
-                    className="absolute right-0.5 top-0.5 rounded bg-slate-900/70 px-1 text-[10px] text-white"
+                    className="absolute right-0.5 top-0.5 rounded bg-zinc-900/75 px-1 text-[10px] text-white"
                   >
                     ×
                   </button>
                 </div>
               ))}
               {photos.length < 4 && (
-                <label className="flex h-16 cursor-pointer items-center gap-1.5 rounded-xl border border-dashed border-slate-300 bg-slate-50 px-3 text-xs font-medium text-slate-600 hover:border-emerald-500 hover:text-emerald-700">
-                  <Camera className="h-4 w-4" />
+                <label className="flex h-16 cursor-pointer items-center gap-1.5 rounded-lg border border-dashed border-zinc-300 bg-zinc-50 px-3 text-xs font-medium text-zinc-600 hover:border-zinc-500 hover:text-zinc-900">
+                  <Camera className="h-3.5 w-3.5" />
                   Add Photo
                   <input
                     type="file"
@@ -677,7 +685,7 @@ export function PlotForm({ existingPlot }: PlotFormProps) {
       </section>
 
       {formError && (
-        <div className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs font-medium text-rose-800">
+        <div className="rounded-lg border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs text-rose-700">
           {formError}
         </div>
       )}
@@ -687,28 +695,28 @@ export function PlotForm({ existingPlot }: PlotFormProps) {
           <button
             type="button"
             onClick={handleDelete}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-rose-200 bg-white px-4 py-2.5 text-sm font-semibold text-rose-700 hover:bg-rose-50"
+            className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-rose-200 bg-white px-3.5 text-xs font-medium text-rose-700 hover:bg-rose-50"
           >
-            <Trash2 className="h-4 w-4" />
+            <Trash2 className="h-3.5 w-3.5" />
             Delete
           </button>
         ) : (
           <div />
         )}
 
-        <div className="flex items-center gap-2.5">
+        <div className="flex items-center gap-2">
           <button
             type="button"
             onClick={() => router.back()}
-            className="rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50"
+            className="h-9 rounded-lg border border-zinc-200 bg-white px-4 text-xs font-medium text-zinc-700 hover:bg-zinc-50"
           >
             Cancel
           </button>
           <button
             type="submit"
-            className="inline-flex items-center gap-2 rounded-xl bg-emerald-700 px-5 py-2.5 text-sm font-semibold text-white shadow-xs hover:bg-emerald-800"
+            className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-zinc-900 px-4 text-xs font-medium text-white hover:bg-zinc-800"
           >
-            <CheckCircle2 className="h-4 w-4" />
+            <Check className="h-3.5 w-3.5" />
             {existingPlot ? "Save Changes" : "Save Plot Listing"}
           </button>
         </div>

@@ -24,7 +24,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
-      <body className={`${inter.className} min-h-screen bg-slate-50 text-slate-900 antialiased`}>
+      <body className={`${inter.className} min-h-screen bg-zinc-50 text-zinc-900 antialiased`}>
         <AppStoreProvider>{children}</AppStoreProvider>
       </body>
     </html>

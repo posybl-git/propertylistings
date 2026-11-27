@@ -16,12 +16,12 @@ import {
 import type { AreaMarketSummary, TrendPoint } from "@/lib/analytics";
 
 const LINE_COLORS = [
-  "#047857", // emerald-700
+  "#18181b", // zinc-900
+  "#059669", // emerald-600
   "#0284c7", // sky-600
   "#d97706", // amber-600
-  "#7c3aed", // violet-600
+  "#71717a", // zinc-500
   "#dc2626", // red-600
-  "#0f172a", // slate-900
 ];
 
 const SHORT_AREA_NAMES: Record<string, string> = {
@@ -47,40 +47,40 @@ export function MarketAvgMedianChart({
           data={summaries}
           margin={{ top: 10, right: 12, left: -12, bottom: 20 }}
         >
-          <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
+          <CartesianGrid strokeDasharray="3 3" stroke="#f4f4f5" />
           <XAxis
             dataKey="areaName"
             tickFormatter={formatAreaTick}
-            tick={{ fontSize: 11, fill: "#475569" }}
+            tick={{ fontSize: 11, fill: "#71717a" }}
             interval={0}
             angle={-15}
             textAnchor="end"
             height={52}
           />
           <YAxis
-            tick={{ fontSize: 11, fill: "#475569" }}
+            tick={{ fontSize: 11, fill: "#71717a" }}
             tickFormatter={(v) => `${v}L`}
           />
           <Tooltip
             formatter={(value) => [`Rs ${value} Lac / marla`, ""]}
             contentStyle={{
-              borderRadius: "12px",
-              borderColor: "#e2e8f0",
+              borderRadius: "8px",
+              borderColor: "#e4e4e7",
               fontSize: "12px",
             }}
           />
-          <Legend wrapperStyle={{ fontSize: "12px" }} />
+          <Legend wrapperStyle={{ fontSize: "11px" }} />
           <Bar
             dataKey="avgPricePerMarlaLac"
             name="Avg / Marla (Lac)"
-            fill="#047857"
-            radius={[6, 6, 0, 0]}
+            fill="#18181b"
+            radius={[4, 4, 0, 0]}
           />
           <Bar
             dataKey="medianPricePerMarlaLac"
             name="Median / Marla (Lac)"
-            fill="#0ea5e9"
-            radius={[6, 6, 0, 0]}
+            fill="#a1a1aa"
+            radius={[4, 4, 0, 0]}
           />
         </BarChart>
       </ResponsiveContainer>
@@ -102,29 +102,29 @@ export function MarketTrendLineChart({
           data={trends}
           margin={{ top: 10, right: 12, left: -12, bottom: 8 }}
         >
-          <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
-          <XAxis dataKey="month" tick={{ fontSize: 11, fill: "#475569" }} />
+          <CartesianGrid strokeDasharray="3 3" stroke="#f4f4f5" />
+          <XAxis dataKey="month" tick={{ fontSize: 11, fill: "#71717a" }} />
           <YAxis
-            tick={{ fontSize: 11, fill: "#475569" }}
+            tick={{ fontSize: 11, fill: "#71717a" }}
             tickFormatter={(v) => `${v}L`}
           />
           <Tooltip
             formatter={(value) => [`Rs ${value} Lac / marla`, ""]}
             contentStyle={{
-              borderRadius: "12px",
-              borderColor: "#e2e8f0",
+              borderRadius: "8px",
+              borderColor: "#e4e4e7",
               fontSize: "12px",
             }}
           />
-          <Legend wrapperStyle={{ fontSize: "12px" }} />
+          <Legend wrapperStyle={{ fontSize: "11px" }} />
           {areaNames.map((name, idx) => (
             <Line
               key={name}
               type="monotone"
               dataKey={name}
               stroke={LINE_COLORS[idx % LINE_COLORS.length]}
-              strokeWidth={2.5}
-              dot={{ r: 3 }}
+              strokeWidth={2}
+              dot={{ r: 2.5 }}
               connectNulls
             />
           ))}
@@ -146,25 +146,28 @@ export function MarketSupplyChart({
           data={summaries}
           margin={{ top: 10, right: 12, left: -18, bottom: 20 }}
         >
-          <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
+          <CartesianGrid strokeDasharray="3 3" stroke="#f4f4f5" />
           <XAxis
             dataKey="areaName"
             tickFormatter={formatAreaTick}
-            tick={{ fontSize: 11, fill: "#475569" }}
+            tick={{ fontSize: 11, fill: "#71717a" }}
             interval={0}
             angle={-15}
             textAnchor="end"
             height={52}
           />
-          <YAxis allowDecimals={false} tick={{ fontSize: 11, fill: "#475569" }} />
+          <YAxis
+            allowDecimals={false}
+            tick={{ fontSize: 11, fill: "#71717a" }}
+          />
           <Tooltip
             contentStyle={{
-              borderRadius: "12px",
-              borderColor: "#e2e8f0",
+              borderRadius: "8px",
+              borderColor: "#e4e4e7",
               fontSize: "12px",
             }}
           />
-          <Legend wrapperStyle={{ fontSize: "12px" }} />
+          <Legend wrapperStyle={{ fontSize: "11px" }} />
           <Bar
             dataKey="availableCount"
             name="Available"
@@ -175,8 +178,8 @@ export function MarketSupplyChart({
             dataKey="soldCount"
             name="Sold"
             stackId="supply"
-            fill="#334155"
-            radius={[6, 6, 0, 0]}
+            fill="#27272a"
+            radius={[4, 4, 0, 0]}
           />
         </BarChart>
       </ResponsiveContainer>
