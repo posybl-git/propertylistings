@@ -466,7 +466,7 @@ function PlotsContent() {
 
         <Link
           href="/plots/new"
-          className="inline-flex h-9 shrink-0 items-center justify-center gap-1.5 rounded-lg bg-zinc-900 px-3.5 text-xs font-medium text-white transition hover:bg-zinc-800"
+          className="inline-flex h-9 shrink-0 items-center justify-center gap-1.5 rounded-lg bg-zinc-900 px-3.5 text-xs font-medium text-white transition duration-150 hover:bg-zinc-800 active:scale-[0.97]"
         >
           <Plus className="h-3.5 w-3.5" />
           Add Plot
@@ -517,7 +517,7 @@ function PlotsContent() {
               key={chip.key}
               type="button"
               onClick={chip.onRemove}
-              className="inline-flex items-center gap-1 rounded-md border border-zinc-200 bg-white px-2 py-1 text-[11px] font-medium text-zinc-700 transition hover:border-zinc-400 hover:text-zinc-900"
+              className="animate-pop-in inline-flex items-center gap-1 rounded-md border border-zinc-200 bg-white px-2 py-1 text-[11px] font-medium text-zinc-700 transition duration-150 hover:border-zinc-400 hover:text-zinc-900 active:scale-95"
             >
               <span>{chip.label}</span>
               <X className="h-3 w-3 text-zinc-400" />
@@ -568,7 +568,8 @@ function PlotsContent() {
               <article
                 key={plot.id}
                 onClick={() => setSelectedPlot(plot)}
-                className="group cursor-pointer overflow-hidden rounded-xl border border-zinc-200 bg-white transition hover:border-zinc-300"
+                style={{ animationDelay: `${Math.min(idx, 7) * 40}ms` }}
+                className="animate-fade-up group cursor-pointer overflow-hidden rounded-xl border border-zinc-200 bg-white transition duration-200 hover:-translate-y-0.5 hover:border-zinc-300 hover:shadow-[0_10px_28px_-10px_rgba(24,24,27,0.12)] active:scale-[0.99]"
               >
                 {plot.photos.length > 0 && (
                   <div className="relative aspect-[16/9] w-full overflow-hidden bg-zinc-100">
@@ -577,7 +578,7 @@ function PlotsContent() {
                       alt={`Plot ${plot.plotNumber} in ${area?.name ?? ""}`}
                       loading={idx < 4 ? "eager" : "lazy"}
                       decoding="async"
-                      className="h-full w-full object-cover transition duration-300 group-hover:scale-[1.015]"
+                      className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03]"
                     />
                     {plot.photos.length > 1 && (
                       <span className="absolute bottom-2 right-2 rounded bg-zinc-950/70 px-1.5 py-0.5 text-[10px] font-medium text-white backdrop-blur-xs">
@@ -711,9 +712,9 @@ function PlotsContent() {
 
       {/* Mobile Bottom Sheet Filters */}
       {mobileSheetOpen && (
-        <div className="fixed inset-0 z-50 flex flex-col justify-end bg-zinc-950/40 md:hidden">
+        <div className="animate-backdrop-in fixed inset-0 z-50 flex flex-col justify-end bg-zinc-950/40 md:hidden">
           <div className="flex-1" onClick={() => setMobileSheetOpen(false)} />
-          <div className="max-h-[85vh] overflow-y-auto rounded-t-2xl bg-white p-5 shadow-xl">
+          <div className="animate-sheet-up max-h-[85vh] overflow-y-auto rounded-t-2xl bg-white p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] shadow-xl">
             <div className="mb-3 flex items-center justify-between">
               <h2 className="text-sm font-semibold text-zinc-900">
                 Filter & Sort Plots
@@ -780,8 +781,8 @@ function PlotDetailModal({
   });
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center bg-zinc-950/40 p-0 sm:items-center sm:p-4">
-      <div className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-t-2xl bg-white p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] shadow-xl sm:rounded-xl sm:p-6">
+    <div className="animate-backdrop-in fixed inset-0 z-50 flex items-end justify-center bg-zinc-950/40 p-0 sm:items-center sm:p-4">
+      <div className="animate-sheet-up max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-t-2xl bg-white p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] shadow-xl sm:rounded-xl sm:p-6">
         <div className="flex items-start justify-between gap-3">
           <div>
             <span className="text-[11px] font-medium text-zinc-500">

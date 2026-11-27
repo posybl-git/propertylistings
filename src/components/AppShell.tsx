@@ -102,8 +102,8 @@ export function AppShell({
       <header className="sticky top-0 z-30 border-b border-zinc-200/80 bg-white/95 backdrop-blur">
         <div className="mx-auto flex h-14 max-w-6xl items-center justify-between px-4 sm:px-6">
           <div className="flex items-center gap-8">
-            <Link href="/plots" className="flex items-center gap-2.5">
-              <div className="flex h-7 w-7 items-center justify-center rounded-md bg-zinc-900 text-white">
+            <Link href="/plots" className="group flex items-center gap-2.5">
+              <div className="flex h-7 w-7 items-center justify-center rounded-md bg-zinc-900 text-white transition-transform duration-200 group-hover:scale-105 group-active:scale-95">
                 <Building2 className="h-3.5 w-3.5" />
               </div>
               <div className="flex items-baseline gap-2">
@@ -142,11 +142,18 @@ export function AppShell({
 
           <div className="flex items-center gap-3">
             <span className="hidden items-center gap-1.5 text-[11px] font-medium text-zinc-500 sm:inline-flex">
-              <span
-                className={`h-1.5 w-1.5 rounded-full ${
-                  dataMode === "mock" ? "bg-amber-500" : "bg-emerald-500"
-                }`}
-              />
+              <span className="relative flex h-2 w-2">
+                <span
+                  className={`absolute inline-flex h-full w-full animate-ping rounded-full opacity-60 ${
+                    dataMode === "mock" ? "bg-amber-400" : "bg-emerald-400"
+                  }`}
+                />
+                <span
+                  className={`relative inline-flex h-2 w-2 rounded-full ${
+                    dataMode === "mock" ? "bg-amber-500" : "bg-emerald-500"
+                  }`}
+                />
+              </span>
               {dataMode === "mock" ? "Mock Data Mode" : "Supabase Live"}
             </span>
 
@@ -154,7 +161,7 @@ export function AppShell({
               <button
                 type="button"
                 onClick={() => setSwitcherOpen((o) => !o)}
-                className="flex items-center gap-2 rounded-lg border border-zinc-200 bg-white px-2.5 py-1 text-left text-xs transition hover:border-zinc-300"
+                className="flex items-center gap-2 rounded-lg border border-zinc-200 bg-white px-2.5 py-1 text-left text-xs transition duration-150 hover:border-zinc-300 active:scale-[0.98]"
               >
                 <span className="flex h-5 w-5 items-center justify-center rounded-full bg-zinc-900 text-[10px] font-semibold text-white">
                   {currentUser.name
@@ -169,7 +176,11 @@ export function AppShell({
                 <span className="hidden text-[11px] text-zinc-400 sm:inline">
                   · {currentUser.role}
                 </span>
-                <ChevronDown className="h-3.5 w-3.5 text-zinc-400" />
+                <ChevronDown
+                  className={`h-3.5 w-3.5 text-zinc-400 transition-transform duration-200 ${
+                    switcherOpen ? "rotate-180" : ""
+                  }`}
+                />
               </button>
 
               {switcherOpen && (
@@ -178,7 +189,7 @@ export function AppShell({
                     className="fixed inset-0 z-40"
                     onClick={() => setSwitcherOpen(false)}
                   />
-                  <div className="absolute right-0 z-50 mt-1.5 w-68 rounded-xl border border-zinc-200 bg-white p-1.5 shadow-lg">
+                  <div className="animate-pop-in absolute right-0 z-50 mt-1.5 w-68 origin-top-right rounded-xl border border-zinc-200 bg-white p-1.5 shadow-lg">
                     <div className="border-b border-zinc-100 px-2.5 py-2">
                       <p className="text-xs font-semibold text-zinc-900">
                         {currentUser.name}
@@ -274,7 +285,12 @@ export function AppShell({
       )}
 
       {/* Main Content */}
-      <main className="mx-auto max-w-6xl px-4 py-4 sm:px-6 sm:py-6">{children}</main>
+      <main
+        key={pathname}
+        className="animate-fade-up mx-auto max-w-6xl px-4 py-4 sm:px-6 sm:py-6"
+      >
+        {children}
+      </main>
 
       {/* Mobile Bottom Navigation */}
       <nav className="fixed inset-x-0 bottom-0 z-30 border-t border-zinc-200 bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden">

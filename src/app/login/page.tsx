@@ -71,7 +71,7 @@ export default function LoginPage() {
 
   return (
     <div className="flex min-h-screen flex-col justify-center bg-zinc-50 px-4 py-10">
-      <div className="mx-auto w-full max-w-sm space-y-5">
+      <div className="animate-fade-up mx-auto w-full max-w-sm space-y-5">
         <div className="space-y-1.5 text-center">
           <div className="mx-auto flex h-9 w-9 items-center justify-center rounded-lg bg-zinc-900 text-white">
             <Building2 className="h-4 w-4" />
@@ -150,7 +150,7 @@ export default function LoginPage() {
             <button
               type="submit"
               disabled={submitting}
-              className="h-9 w-full rounded-lg bg-zinc-900 text-xs font-medium text-white transition hover:bg-zinc-800 disabled:opacity-60"
+              className="h-9 w-full rounded-lg bg-zinc-900 text-xs font-medium text-white transition duration-150 hover:bg-zinc-800 active:scale-[0.98] disabled:opacity-60"
             >
               {submitting ? "Signing in…" : "Sign in"}
             </button>

@@ -120,7 +120,7 @@ export default function AdminUsersPage() {
         </div>
 
         {createdNotice && (
-          <div className="flex items-start justify-between gap-3 rounded-lg border border-zinc-200 bg-white px-3.5 py-2.5 text-xs text-zinc-800">
+          <div className="animate-pop-in flex items-start justify-between gap-3 rounded-lg border border-zinc-200 bg-white px-3.5 py-2.5 text-xs text-zinc-800">
             <div className="flex items-start gap-2">
               <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" />
               <span>{createdNotice}</span>
@@ -370,8 +370,8 @@ export default function AdminUsersPage() {
 
       {/* Create User Modal */}
       {createOpen && (
-        <div className="fixed inset-0 z-50 flex items-end justify-center bg-zinc-950/40 p-0 sm:items-center sm:p-4">
-          <div className="w-full max-w-md rounded-t-2xl bg-white p-5 shadow-xl sm:rounded-xl sm:p-6">
+        <div className="animate-backdrop-in fixed inset-0 z-50 flex items-end justify-center bg-zinc-950/40 p-0 sm:items-center sm:p-4">
+          <div className="animate-sheet-up w-full max-w-md rounded-t-2xl bg-white p-5 shadow-xl sm:rounded-xl sm:p-6">
             <div className="flex items-center justify-between">
               <h2 className="text-sm font-semibold text-zinc-900">
                 Create Team Account
@@ -485,8 +485,8 @@ export default function AdminUsersPage() {
 
       {/* Reset Password Modal */}
       {resetTargetId && (
-        <div className="fixed inset-0 z-50 flex items-end justify-center bg-zinc-950/40 p-0 sm:items-center sm:p-4">
-          <div className="w-full max-w-sm rounded-t-2xl bg-white p-5 shadow-xl sm:rounded-xl sm:p-6">
+        <div className="animate-backdrop-in fixed inset-0 z-50 flex items-end justify-center bg-zinc-950/40 p-0 sm:items-center sm:p-4">
+          <div className="animate-sheet-up w-full max-w-sm rounded-t-2xl bg-white p-5 shadow-xl sm:rounded-xl sm:p-6">
             <h2 className="text-sm font-semibold text-zinc-900">
               Reset Temporary Password
             </h2>

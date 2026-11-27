@@ -75,12 +75,18 @@ export function MarketAvgMedianChart({
             name="Avg / Marla (Lac)"
             fill="#18181b"
             radius={[4, 4, 0, 0]}
+            isAnimationActive
+            animationDuration={550}
+            animationEasing="ease-out"
           />
           <Bar
             dataKey="medianPricePerMarlaLac"
             name="Median / Marla (Lac)"
             fill="#a1a1aa"
             radius={[4, 4, 0, 0]}
+            isAnimationActive
+            animationDuration={650}
+            animationEasing="ease-out"
           />
         </BarChart>
       </ResponsiveContainer>
@@ -125,7 +131,11 @@ export function MarketTrendLineChart({
               stroke={LINE_COLORS[idx % LINE_COLORS.length]}
               strokeWidth={2}
               dot={{ r: 2.5 }}
+              activeDot={{ r: 4.5 }}
               connectNulls
+              isAnimationActive
+              animationDuration={650}
+              animationEasing="ease-out"
             />
           ))}
         </LineChart>
@@ -173,6 +183,9 @@ export function MarketSupplyChart({
             name="Available"
             stackId="supply"
             fill="#10b981"
+            isAnimationActive
+            animationDuration={550}
+            animationEasing="ease-out"
           />
           <Bar
             dataKey="soldCount"
@@ -180,6 +193,9 @@ export function MarketSupplyChart({
             stackId="supply"
             fill="#27272a"
             radius={[4, 4, 0, 0]}
+            isAnimationActive
+            animationDuration={650}
+            animationEasing="ease-out"
           />
         </BarChart>
       </ResponsiveContainer>

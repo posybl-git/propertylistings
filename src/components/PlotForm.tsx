@@ -360,7 +360,7 @@ export function PlotForm({ existingPlot }: PlotFormProps) {
                 key={preset.id}
                 type="button"
                 onClick={() => applyPreset(preset.lengthFt, preset.widthFt)}
-                className={`rounded-lg border px-3 py-2 text-left transition ${
+                className={`rounded-lg border px-3 py-2 text-left transition duration-150 active:scale-[0.98] ${
                   isSelected
                     ? "border-zinc-900 bg-zinc-900 text-white"
                     : "border-zinc-200 bg-white text-zinc-700 hover:border-zinc-300"

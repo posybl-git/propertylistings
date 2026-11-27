@@ -321,7 +321,7 @@ export default function AnalyticsPage() {
               {comparedSummaries.map((item) => (
                 <div
                   key={item.areaId}
-                  className="rounded-lg border border-zinc-200 bg-zinc-50/60 p-3.5"
+                  className="rounded-lg border border-zinc-200 bg-zinc-50/60 p-3.5 transition duration-200 hover:-translate-y-0.5 hover:border-zinc-300 hover:bg-white hover:shadow-xs"
                 >
                   <div className="flex items-start justify-between gap-2">
                     <div>
