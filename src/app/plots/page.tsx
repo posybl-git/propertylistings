@@ -460,17 +460,34 @@ function PlotDetailModal({
     sqftPerMarla: area?.sqftPerMarla ?? 225,
   });
 
+  const featureLabels = [
+    plot.features.corner ? "Corner" : null,
+    plot.features.parkFacing ? "Park-facing" : null,
+    plot.features.mainRoad ? "Main Road" : null,
+  ].filter(Boolean) as string[];
+
   return (
     <div className="animate-backdrop-in fixed inset-0 z-[70] flex items-end justify-center bg-neutral-950/40 p-0 sm:items-center sm:p-4">
       <div className="animate-sheet-up max-h-[90dvh] w-full max-w-lg overflow-y-auto rounded-t-[var(--radius-card)] bg-[var(--bg-surface)] p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] shadow-sm sm:rounded-[var(--radius-card)] sm:p-6">
         <div className="flex items-start justify-between gap-3">
           <div>
-            <span className="flex items-center gap-1 text-[12px] text-[var(--text-secondary)]">
-              <MapPin className="h-4 w-4 text-[var(--text-secondary)]" strokeWidth={1.5} />
-              {city?.name} · {area?.name}
-            </span>
-            <h2 className="mt-1 text-[18px] font-semibold text-[var(--text-primary)]">
-              Plot {plot.plotNumber} — {block?.name}
+            <div className="flex flex-wrap items-center gap-2">
+              <span
+                className={`rounded-md px-2 py-0.5 text-[12px] font-medium capitalize ${
+                  plot.status === "sold"
+                    ? "bg-[var(--status-sold-bg)] text-[var(--status-sold-fg)]"
+                    : "bg-[var(--status-available-bg)] text-[var(--status-available-fg)]"
+                }`}
+              >
+                {plot.status}
+              </span>
+              <span className="flex items-center gap-1 text-[12px] text-[var(--text-secondary)]">
+                <MapPin className="h-4 w-4 text-[var(--text-secondary)]" strokeWidth={1.5} />
+                {area?.name} · {block?.name}, {city?.name}
+              </span>
+            </div>
+            <h2 className="mt-1.5 text-[18px] font-semibold text-[var(--text-primary)]">
+              Plot {plot.plotNumber}
             </h2>
           </div>
           <button
@@ -542,11 +559,18 @@ function PlotDetailModal({
 
         <div className="mt-4 space-y-2 text-[14px] text-[var(--text-primary)]">
           <div>
-            <span className="font-medium">Dimensions:</span>{" "}
+            <span className="font-medium">{plot.marlaLabel}</span> ·{" "}
             <span className="tabular-nums">
-              {plot.widthFt} × {plot.lengthFt} ft ={" "}
-              {plot.sqFt.toLocaleString()} sq ft ({plot.marlaLabel})
+              {plot.widthFt}×{plot.lengthFt} ft ({plot.sqFt.toLocaleString()} sq ft)
             </span>
+          </div>
+          {featureLabels.length > 0 && (
+            <div className="text-[13px] text-[var(--text-secondary)]">
+              Features: {featureLabels.join(" · ")}
+            </div>
+          )}
+          <div className="text-[12px] text-[var(--text-secondary)]">
+            {plot.priceHistory.length} price points · Listed by {plot.createdByName}
           </div>
           {plot.contact && (
             <div className="flex items-center gap-1.5 text-[13px] text-[var(--text-secondary)]">
