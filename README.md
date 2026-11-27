@@ -22,11 +22,12 @@ Built with **Next.js (App Router)**, **TypeScript**, **Tailwind CSS**, **Rechart
 - **Society-aware Marla calculation:** `sq_ft` is stored as the source of truth, and marla / price-per-marla adapt dynamically to each area's `sqft_per_marla` (`225` vs `272.25 sq ft`).
 - **Validation & safeguards:** Real-time price sanity warnings, duplicate `(area, block, plot_number)` detection, and append-only `price_history` tracking.
 
-### 3. Search, Bottom-Sheet Filters & URL Chips (`/plots`)
-- **Filters:** Search query, City, Area, Block, Size, Status (`available` / `sold`), Price range (PKR Lac), Features (`Corner`, `Park-facing`, `Main Road`), and `My Plots Only`.
-- **Mobile bottom sheet:** Filters open in a touch-friendly bottom sheet on mobile and inline on desktop.
-- **Shareable URL state & highlighted chips:** Filters sync to URL query params and display as removable chips with a **Clear all** button.
-- **Listing detail modal:** Inspect full metrics, photo gallery, contact/notes, and append-only price history timeline.
+### 3. Listings Grid, Search & Filters (`/plots`)
+- **Minimalist `<PlotCard />` grid:** Responsive 1 / 2 / 3-column layout (`12` plots per page) with skeleton loading cards, empty state, and `Prev / Page X of Y / Next` pagination. Each card displays a `4:3` WebP photo (with top-left status badge, bottom-right photo count, and `"Click to see details"` hover overlay), PKR price, plot ID, and an icon-only Edit button.
+- **Debounced search & URL-synced filters:** Instant local search (`250ms` debounced URL sync) across plot number, city, society, block, size label, notes, and contact.
+- **Row 1 + Popover / Mobile Bottom Sheet:** Desktop shows Search, City, Society, Status segmented control (`All` / `Available` / `Sold`), `Filters` popover, and Sort (`Newest`, `Price`, `Size`). Mobile collapses to Search + `Filters` bottom-sheet drawer.
+- **Contextual secondary filters & chips:** Block dropdown appears only after choosing a Society, alongside Size, Min/Max price (PKR Lac), and checkboxes (`Corner`, `Park-facing`, `Main Road`, `My Plots Only`). Active filters render as removable chips with a **Clear all** link.
+- **Listing detail modal:** Clicking any card opens a modal with photo gallery, recorded & asking price, derived rate per marla and per sq ft, dimensions (`sq_ft`), features, contact, notes, creator info, and append-only `price_history` timeline.
 
 ### 4. Market Analysis Dashboard (`/analytics`)
 - **Average vs. Median Price per Marla** grouped bar chart by society and size bucket.
@@ -127,7 +128,7 @@ To connect a Supabase project:
 ├── public/images/plots/       # Plot listing photos for mock/demo mode
 ├── src/
 │   ├── app/                   # Next.js App Router pages & API routes
-│   ├── components/            # AppShell, PlotForm, lazy-loaded Recharts charts
+│   ├── components/            # AppShell, PlotCard, PlotFiltersBar, PlotForm, AnalyticsCharts
 │   ├── lib/
 │   │   ├── supabase/          # Browser, server, admin, middleware & DB types
 │   │   ├── analytics.ts       # Market summary, trend & CSV aggregators
