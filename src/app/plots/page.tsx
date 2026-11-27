@@ -1,6 +1,7 @@
 "use client";
 
-import React, { Suspense, useMemo, useState } from "react";
+import React, { Suspense, useEffect, useMemo, useState } from "react";
+import { createPortal } from "react-dom";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import {
@@ -102,6 +103,15 @@ function PlotsContent() {
 
   const [mobileSheetOpen, setMobileSheetOpen] = useState(false);
   const [selectedPlot, setSelectedPlot] = useState<PlotListing | null>(null);
+
+  useEffect(() => {
+    if (!mobileSheetOpen && !selectedPlot) return;
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = prev;
+    };
+  }, [mobileSheetOpen, selectedPlot]);
 
   const updateFilters = (patch: Partial<PlotFilterState>) => {
     const next: PlotFilterState = {
@@ -714,53 +724,70 @@ function PlotsContent() {
         </div>
       )}
 
-      {/* Mobile Bottom Sheet Filters */}
-      {mobileSheetOpen && (
-        <div className="animate-backdrop-in fixed inset-0 z-50 flex flex-col justify-end bg-zinc-950/40 md:hidden">
-          <div className="flex-1" onClick={() => setMobileSheetOpen(false)} />
-          <div className="animate-sheet-up max-h-[85vh] overflow-y-auto rounded-t-2xl bg-white p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] shadow-xl">
-            <div className="mb-3 flex items-center justify-between">
-              <h2 className="text-sm font-semibold text-zinc-900">
-                Filter & Sort Plots
-              </h2>
-              <button
-                type="button"
-                onClick={() => setMobileSheetOpen(false)}
-                className="rounded p-1 text-zinc-400 hover:bg-zinc-100"
-              >
-                <X className="h-4 w-4" />
-              </button>
-            </div>
-            {FilterControls}
-            <div className="mt-5 flex gap-2">
-              <button
-                type="button"
-                onClick={() => {
-                  clearAllFilters();
-                  setMobileSheetOpen(false);
-                }}
-                className="h-9 flex-1 rounded-lg border border-zinc-200 text-xs font-medium text-zinc-700"
-              >
-                Clear All
-              </button>
-              <button
-                type="button"
-                onClick={() => setMobileSheetOpen(false)}
-                className="h-9 flex-1 rounded-lg bg-zinc-900 text-xs font-medium text-white"
-              >
-                Show {filteredPlots.length} Plots
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+      {/* Mobile Bottom Sheet Filters (portaled to body so fixed inset-0 always covers viewport) */}
+      {mobileSheetOpen &&
+        typeof document !== "undefined" &&
+        createPortal(
+          <div className="animate-backdrop-in fixed inset-0 z-[70] flex flex-col justify-end bg-zinc-950/45 md:hidden">
+            <div
+              className="flex-1"
+              onClick={() => setMobileSheetOpen(false)}
+            />
+            <div className="animate-sheet-up flex max-h-[85dvh] flex-col rounded-t-2xl bg-white shadow-2xl">
+              <div className="flex items-center justify-between border-b border-zinc-100 px-5 py-3.5">
+                <div className="flex items-center gap-2">
+                  <SlidersHorizontal className="h-4 w-4 text-zinc-500" />
+                  <h2 className="text-sm font-semibold text-zinc-900">
+                    Filter & Sort Plots
+                  </h2>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setMobileSheetOpen(false)}
+                  aria-label="Close filters"
+                  className="rounded-lg p-1.5 text-zinc-400 hover:bg-zinc-100 hover:text-zinc-700"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              </div>
 
-      {selectedPlot && (
-        <PlotDetailModal
-          plot={selectedPlot}
-          onClose={() => setSelectedPlot(null)}
-        />
-      )}
+              <div className="flex-1 overflow-y-auto px-5 py-4">
+                {FilterControls}
+              </div>
+
+              <div className="flex gap-2 border-t border-zinc-100 bg-white px-5 py-3.5 pb-[calc(0.875rem+env(safe-area-inset-bottom))]">
+                <button
+                  type="button"
+                  onClick={() => {
+                    clearAllFilters();
+                    setMobileSheetOpen(false);
+                  }}
+                  className="h-10 flex-1 rounded-lg border border-zinc-200 text-xs font-medium text-zinc-700 active:scale-[0.98]"
+                >
+                  Clear All
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setMobileSheetOpen(false)}
+                  className="h-10 flex-1 rounded-lg bg-zinc-900 text-xs font-medium text-white active:scale-[0.98]"
+                >
+                  Show {filteredPlots.length} Plots
+                </button>
+              </div>
+            </div>
+          </div>,
+          document.body
+        )}
+
+      {selectedPlot &&
+        typeof document !== "undefined" &&
+        createPortal(
+          <PlotDetailModal
+            plot={selectedPlot}
+            onClose={() => setSelectedPlot(null)}
+          />,
+          document.body
+        )}
     </div>
   );
 }
@@ -785,8 +812,8 @@ function PlotDetailModal({
   });
 
   return (
-    <div className="animate-backdrop-in fixed inset-0 z-50 flex items-end justify-center bg-zinc-950/40 p-0 sm:items-center sm:p-4">
-      <div className="animate-sheet-up max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-t-2xl bg-white p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] shadow-xl sm:rounded-xl sm:p-6">
+    <div className="animate-backdrop-in fixed inset-0 z-[70] flex items-end justify-center bg-zinc-950/45 p-0 sm:items-center sm:p-4">
+      <div className="animate-sheet-up max-h-[90dvh] w-full max-w-lg overflow-y-auto rounded-t-2xl bg-white p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] shadow-xl sm:rounded-xl sm:p-6">
         <div className="flex items-start justify-between gap-3">
           <div>
             <span className="text-[11px] font-medium text-zinc-500">

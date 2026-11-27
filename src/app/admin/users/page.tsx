@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useMemo, useState } from "react";
+import { createPortal } from "react-dom";
 import {
   CheckCircle2,
   Copy,
@@ -369,9 +370,11 @@ export default function AdminUsersPage() {
       </div>
 
       {/* Create User Modal */}
-      {createOpen && (
-        <div className="animate-backdrop-in fixed inset-0 z-50 flex items-end justify-center bg-zinc-950/40 p-0 sm:items-center sm:p-4">
-          <div className="animate-sheet-up w-full max-w-md rounded-t-2xl bg-white p-5 shadow-xl sm:rounded-xl sm:p-6">
+      {createOpen &&
+        typeof document !== "undefined" &&
+        createPortal(
+          <div className="animate-backdrop-in fixed inset-0 z-[70] flex items-end justify-center bg-zinc-950/45 p-0 sm:items-center sm:p-4">
+            <div className="animate-sheet-up max-h-[90dvh] w-full max-w-md overflow-y-auto rounded-t-2xl bg-white p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] shadow-xl sm:rounded-xl sm:p-6">
             <div className="flex items-center justify-between">
               <h2 className="text-sm font-semibold text-zinc-900">
                 Create Team Account
@@ -480,13 +483,16 @@ export default function AdminUsersPage() {
               </div>
             </form>
           </div>
-        </div>
+        </div>,
+        document.body
       )}
 
       {/* Reset Password Modal */}
-      {resetTargetId && (
-        <div className="animate-backdrop-in fixed inset-0 z-50 flex items-end justify-center bg-zinc-950/40 p-0 sm:items-center sm:p-4">
-          <div className="animate-sheet-up w-full max-w-sm rounded-t-2xl bg-white p-5 shadow-xl sm:rounded-xl sm:p-6">
+      {resetTargetId &&
+        typeof document !== "undefined" &&
+        createPortal(
+          <div className="animate-backdrop-in fixed inset-0 z-[70] flex items-end justify-center bg-zinc-950/45 p-0 sm:items-center sm:p-4">
+            <div className="animate-sheet-up w-full max-w-sm rounded-t-2xl bg-white p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] shadow-xl sm:rounded-xl sm:p-6">
             <h2 className="text-sm font-semibold text-zinc-900">
               Reset Temporary Password
             </h2>
@@ -520,7 +526,8 @@ export default function AdminUsersPage() {
               </div>
             </form>
           </div>
-        </div>
+        </div>,
+        document.body
       )}
     </AppShell>
   );

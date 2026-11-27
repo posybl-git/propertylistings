@@ -279,10 +279,10 @@ export function AppShell({
         </div>
       )}
 
-      {/* Main Content */}
+      {/* Main Content (opacity-only transition avoids trapping position:fixed descendants) */}
       <main
         key={pathname}
-        className="animate-fade-up mx-auto max-w-6xl px-4 py-4 sm:px-6 sm:py-6"
+        className="animate-page-in mx-auto max-w-6xl px-4 py-4 sm:px-6 sm:py-6"
       >
         {children}
       </main>
