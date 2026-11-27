@@ -459,8 +459,7 @@ function PlotsContent() {
             Plot Listings
           </h1>
           <p className="text-xs text-zinc-500">
-            {filteredPlots.length} matching plots · URL-synced filters for easy
-            sharing
+            {filteredPlots.length} matching plots
           </p>
         </div>
 
@@ -580,6 +579,11 @@ function PlotsContent() {
                       decoding="async"
                       className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03]"
                     />
+                    <div className="pointer-events-none absolute inset-0 flex items-center justify-center bg-zinc-950/25 opacity-0 transition-opacity duration-200 group-hover:opacity-100">
+                      <span className="rounded-md bg-zinc-950/80 px-2.5 py-1 text-[11px] font-medium text-white backdrop-blur-xs">
+                        Click to see details
+                      </span>
+                    </div>
                     {plot.photos.length > 1 && (
                       <span className="absolute bottom-2 right-2 rounded bg-zinc-950/70 px-1.5 py-0.5 text-[10px] font-medium text-white backdrop-blur-xs">
                         {plot.photos.length} photos
