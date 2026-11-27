@@ -8,16 +8,16 @@ import {
   ChevronLeft,
   ChevronRight,
   Clock,
-  Edit3,
-  History,
   MapPin,
+  Pencil,
   Phone,
   Plus,
-  Search,
-  SlidersHorizontal,
+  SearchX,
   X,
 } from "lucide-react";
 import { AppShell } from "@/components/AppShell";
+import { PlotCard, PlotCardSkeleton } from "@/components/PlotCard";
+import { PlotFiltersBar } from "@/components/PlotFiltersBar";
 import {
   computeDerivedPlotMetrics,
   formatPKRCompact,
@@ -27,7 +27,7 @@ import {
 import { useAppStore } from "@/lib/store";
 import type { PlotFilterState, PlotListing, SortOption } from "@/lib/types";
 
-const PAGE_SIZE = 8;
+const PAGE_SIZE = 12;
 
 function parseFiltersFromSearchParams(sp: URLSearchParams): PlotFilterState {
   const num = (k: string) => {
@@ -93,7 +93,7 @@ function PlotsContent() {
   const pathname = usePathname();
   const searchParams = useSearchParams();
 
-  const { plots, cities, areas, blocks, currentUser, canEditPlot } =
+  const { hydrated, plots, cities, areas, blocks, currentUser, canEditPlot } =
     useAppStore();
 
   const filters = useMemo(
@@ -101,7 +101,6 @@ function PlotsContent() {
     [searchParams]
   );
 
-  const [mobileSheetOpen, setMobileSheetOpen] = useState(false);
   const [selectedPlot, setSelectedPlot] = useState<PlotListing | null>(null);
   const [searchDraft, setSearchDraft] = useState(filters.q);
 
@@ -128,13 +127,13 @@ function PlotsContent() {
   }, [searchDraft, filters, pathname, router]);
 
   useEffect(() => {
-    if (!mobileSheetOpen && !selectedPlot) return;
+    if (!selectedPlot) return;
     const prev = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     return () => {
       document.body.style.overflow = prev;
     };
-  }, [mobileSheetOpen, selectedPlot]);
+  }, [selectedPlot]);
 
   const updateFilters = (patch: Partial<PlotFilterState>) => {
     const next: PlotFilterState = {
@@ -236,7 +235,7 @@ function PlotsContent() {
     if (searchDraft.trim()) {
       chips.push({
         key: "q",
-        label: `Search: "${searchDraft.trim()}"`,
+        label: `"${searchDraft.trim()}"`,
         onRemove: () => {
           setSearchDraft("");
           updateFilters({ q: "" });
@@ -247,16 +246,16 @@ function PlotsContent() {
       const name = cities.find((c) => c.id === filters.cityId)?.name ?? "City";
       chips.push({
         key: "city",
-        label: `City: ${name}`,
+        label: name,
         onRemove: () =>
           updateFilters({ cityId: null, areaId: null, blockId: null }),
       });
     }
     if (filters.areaId) {
-      const name = areas.find((a) => a.id === filters.areaId)?.name ?? "Area";
+      const name = areas.find((a) => a.id === filters.areaId)?.name ?? "Society";
       chips.push({
         key: "area",
-        label: `Area: ${name}`,
+        label: name,
         onRemove: () => updateFilters({ areaId: null, blockId: null }),
       });
     }
@@ -264,28 +263,28 @@ function PlotsContent() {
       const name = blocks.find((b) => b.id === filters.blockId)?.name ?? "Block";
       chips.push({
         key: "block",
-        label: `Block: ${name}`,
+        label: name,
         onRemove: () => updateFilters({ blockId: null }),
       });
     }
     if (filters.size) {
       chips.push({
         key: "size",
-        label: `Size: ${filters.size}`,
+        label: filters.size,
         onRemove: () => updateFilters({ size: null }),
       });
     }
     if (filters.status !== "all") {
       chips.push({
         key: "status",
-        label: `Status: ${filters.status}`,
+        label: filters.status === "available" ? "Available" : "Sold",
         onRemove: () => updateFilters({ status: "all" }),
       });
     }
     if (filters.minPriceLac || filters.maxPriceLac) {
       chips.push({
         key: "price",
-        label: `Price: ${filters.minPriceLac ?? 0}–${filters.maxPriceLac ?? "∞"} Lac`,
+        label: `${filters.minPriceLac ?? 0}–${filters.maxPriceLac ?? "∞"} Lac`,
         onRemove: () => updateFilters({ minPriceLac: null, maxPriceLac: null }),
       });
     }
@@ -320,512 +319,115 @@ function PlotsContent() {
     return chips;
   }, [filters, searchDraft, cities, areas, blocks]);
 
-  const inputCls =
-    "h-10 sm:h-9 w-full rounded-lg border border-zinc-200 bg-white px-2.5 text-base sm:text-xs font-medium text-zinc-700 outline-none transition focus:border-zinc-900";
-
-  const FilterControls = (
-    <div className="space-y-2.5">
-      <div className="grid grid-cols-1 gap-2 sm:grid-cols-3 lg:grid-cols-6">
-        <select
-          value={filters.cityId ?? ""}
-          onChange={(e) =>
-            updateFilters({
-              cityId: e.target.value ? Number(e.target.value) : null,
-              areaId: null,
-              blockId: null,
-            })
-          }
-          className={inputCls}
-        >
-          <option value="">All Cities</option>
-          {cities.map((c) => (
-            <option key={c.id} value={c.id}>
-              {c.name}
-            </option>
-          ))}
-        </select>
-
-        <select
-          value={filters.areaId ?? ""}
-          onChange={(e) =>
-            updateFilters({
-              areaId: e.target.value ? Number(e.target.value) : null,
-              blockId: null,
-            })
-          }
-          className={inputCls}
-        >
-          <option value="">All Areas / Societies</option>
-          {areaOptions.map((a) => (
-            <option key={a.id} value={a.id}>
-              {a.name}
-            </option>
-          ))}
-        </select>
-
-        <select
-          value={filters.blockId ?? ""}
-          disabled={!filters.areaId}
-          onChange={(e) =>
-            updateFilters({
-              blockId: e.target.value ? Number(e.target.value) : null,
-            })
-          }
-          className={`${inputCls} disabled:bg-zinc-50 disabled:text-zinc-400`}
-        >
-          <option value="">
-            {filters.areaId ? "All Blocks" : "Select Area first"}
-          </option>
-          {blockOptions.map((b) => (
-            <option key={b.id} value={b.id}>
-              {b.name}
-            </option>
-          ))}
-        </select>
-
-        <select
-          value={filters.size ?? ""}
-          onChange={(e) => updateFilters({ size: e.target.value || null })}
-          className={inputCls}
-        >
-          <option value="">All Sizes</option>
-          <option value="5 Marla">5 Marla</option>
-          <option value="7 Marla">7 Marla</option>
-          <option value="10 Marla">10 Marla</option>
-          <option value="1 Kanal">1 Kanal</option>
-        </select>
-
-        <select
-          value={filters.status}
-          onChange={(e) =>
-            updateFilters({
-              status: e.target.value as PlotFilterState["status"],
-            })
-          }
-          className={inputCls}
-        >
-          <option value="all">Status: All</option>
-          <option value="available">Available</option>
-          <option value="sold">Sold</option>
-        </select>
-
-        <div className="grid grid-cols-2 gap-1.5">
-          <input
-            type="number"
-            min="0"
-            placeholder="Min Lac"
-            value={filters.minPriceLac ?? ""}
-            onChange={(e) =>
-              updateFilters({
-                minPriceLac: e.target.value ? Number(e.target.value) : null,
-              })
-            }
-            className={`${inputCls} w-full tabular-nums`}
-          />
-          <input
-            type="number"
-            min="0"
-            placeholder="Max Lac"
-            value={filters.maxPriceLac ?? ""}
-            onChange={(e) =>
-              updateFilters({
-                maxPriceLac: e.target.value ? Number(e.target.value) : null,
-              })
-            }
-            className={`${inputCls} w-full tabular-nums`}
-          />
-        </div>
-      </div>
-
-      <div className="flex flex-wrap items-center justify-between gap-2 pt-0.5">
-        <div className="flex flex-wrap items-center gap-1.5">
-          {[
-            {
-              label: "Corner",
-              active: filters.corner,
-              toggle: () => updateFilters({ corner: !filters.corner }),
-            },
-            {
-              label: "Park-facing",
-              active: filters.parkFacing,
-              toggle: () => updateFilters({ parkFacing: !filters.parkFacing }),
-            },
-            {
-              label: "Main Road",
-              active: filters.mainRoad,
-              toggle: () => updateFilters({ mainRoad: !filters.mainRoad }),
-            },
-            {
-              label: "My Plots Only",
-              active: filters.mineOnly,
-              toggle: () => updateFilters({ mineOnly: !filters.mineOnly }),
-            },
-          ].map((item) => (
-            <button
-              key={item.label}
-              type="button"
-              onClick={item.toggle}
-              className={`h-8 sm:h-7 rounded-md border px-2.5 text-xs sm:text-[11px] font-medium transition ${
-                item.active
-                  ? "border-zinc-900 bg-zinc-900 text-white"
-                  : "border-zinc-200 bg-white text-zinc-600 hover:border-zinc-300 hover:text-zinc-900"
-              }`}
-            >
-              {item.label}
-            </button>
-          ))}
-        </div>
-
-        <select
-          value={filters.sort}
-          onChange={(e) => updateFilters({ sort: e.target.value as SortOption })}
-          className="h-9 sm:h-7 w-full sm:w-auto rounded-md border border-zinc-200 bg-white px-2.5 text-xs sm:text-[11px] font-medium text-zinc-700 outline-none focus:border-zinc-900"
-        >
-          <option value="newest">Sort: Newest</option>
-          <option value="price_asc">Price: Low to High</option>
-          <option value="price_desc">Price: High to Low</option>
-          <option value="size_asc">Size: Small to Large</option>
-          <option value="size_desc">Size: Large to Small</option>
-        </select>
-      </div>
-    </div>
-  );
-
   return (
-    <div className="space-y-4">
-      {/* Minimal Header */}
-      <div className="flex items-center justify-between gap-3">
-        <div>
-          <h1 className="text-lg font-semibold tracking-tight text-zinc-900">
+    <div className="space-y-6">
+      {/* Page Heading */}
+      <div className="flex items-center justify-between gap-4">
+        <div className="flex items-baseline gap-3">
+          <h1 className="text-[24px] font-semibold leading-tight tracking-tight text-[var(--text-primary)]">
             Plot Listings
           </h1>
-          <p className="text-xs text-zinc-500">
-            {filteredPlots.length} matching plots
-          </p>
+          <span className="text-[13px] tabular-nums text-[var(--text-secondary)]">
+            {filteredPlots.length} {filteredPlots.length === 1 ? "plot" : "plots"}
+          </span>
         </div>
 
         <Link
           href="/plots/new"
-          className="inline-flex h-9 shrink-0 items-center justify-center gap-1.5 rounded-lg bg-zinc-900 px-3.5 text-xs font-medium text-white transition duration-150 hover:bg-zinc-800 active:scale-[0.97]"
+          className="inline-flex h-10 shrink-0 items-center justify-center gap-1.5 rounded-[var(--radius-control)] bg-[var(--accent)] px-4 text-[14px] font-medium text-white transition hover:bg-[var(--accent-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]/20"
         >
-          <Plus className="h-3.5 w-3.5" />
-          Add Plot
+          <Plus className="h-4 w-4 text-white" strokeWidth={1.5} />
+          <span>Add Plot</span>
         </Link>
       </div>
 
-      {/* Unified Search + Filter Surface */}
-      <div className="space-y-2.5 rounded-xl border border-zinc-200 bg-white p-3">
-        <div className="flex gap-2">
-          <div className="relative min-w-0 flex-1">
-            <Search className="pointer-events-none absolute left-3 top-3 sm:top-2.5 h-4 w-4 text-zinc-400" />
-            <input
-              type="search"
-              enterKeyHint="search"
-              autoComplete="off"
-              autoCorrect="off"
-              value={searchDraft}
-              onChange={(e) => setSearchDraft(e.target.value)}
-              placeholder="Search plot #, society, block, or notes…"
-              className="h-10 sm:h-9 w-full rounded-lg border border-zinc-200 bg-zinc-50/50 pl-9 pr-8 text-base sm:text-sm text-zinc-900 outline-none transition focus:border-zinc-900 focus:bg-white [&::-webkit-search-cancel-button]:hidden"
-            />
-            {searchDraft && (
-              <button
-                type="button"
-                aria-label="Clear search"
-                onClick={() => {
-                  setSearchDraft("");
-                  updateFilters({ q: "" });
-                }}
-                className="absolute right-2 top-2 sm:top-1.5 rounded p-1 text-zinc-400 hover:bg-zinc-200/60 hover:text-zinc-700"
-              >
-                <X className="h-3.5 w-3.5" />
-              </button>
-            )}
-          </div>
-          <button
-            type="button"
-            onClick={() => setMobileSheetOpen(true)}
-            className="inline-flex h-10 shrink-0 items-center gap-1.5 rounded-lg border border-zinc-200 bg-white px-3 text-xs font-medium text-zinc-700 md:hidden"
-          >
-            <SlidersHorizontal className="h-3.5 w-3.5" />
-            Filters
-            {activeChips.length > 0 && (
-              <span className="rounded bg-zinc-900 px-1.5 py-0.5 text-[10px] text-white">
-                {activeChips.length}
-              </span>
-            )}
-          </button>
-        </div>
+      {/* Filter Bar (directly on page bg, no bordered container) */}
+      <PlotFiltersBar
+        filters={filters}
+        searchDraft={searchDraft}
+        onSearchDraftChange={setSearchDraft}
+        onUpdateFilters={updateFilters}
+        onClearAll={clearAllFilters}
+        cities={cities}
+        areaOptions={areaOptions}
+        blockOptions={blockOptions}
+        activeChips={activeChips}
+        resultCount={filteredPlots.length}
+      />
 
-        <div className="hidden border-t border-zinc-100 pt-2.5 md:block">
-          {FilterControls}
-        </div>
-      </div>
-
-      {/* Removable Filter Chips */}
-      {activeChips.length > 0 && (
-        <div className="flex flex-wrap items-center gap-1.5">
-          <span className="text-[11px] font-medium text-zinc-400">
-            Active Filters:
-          </span>
-          {activeChips.map((chip) => (
-            <button
-              key={chip.key}
-              type="button"
-              onClick={chip.onRemove}
-              className="animate-pop-in inline-flex items-center gap-1 rounded-md border border-zinc-200 bg-white px-2 py-1 text-[11px] font-medium text-zinc-700 transition duration-150 hover:border-zinc-400 hover:text-zinc-900 active:scale-95"
-            >
-              <span>{chip.label}</span>
-              <X className="h-3 w-3 text-zinc-400" />
-            </button>
+      {/* Loading / Empty / Grid States */}
+      {!hydrated ? (
+        <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+          {Array.from({ length: 6 }).map((_, i) => (
+            <PlotCardSkeleton key={i} />
           ))}
-          <button
-            type="button"
-            onClick={clearAllFilters}
-            className="ml-1 text-[11px] font-medium text-zinc-500 underline underline-offset-2 hover:text-zinc-900"
-          >
-            Clear all
-          </button>
         </div>
-      )}
-
-      {/* Results Grid */}
-      {paginatedPlots.length === 0 ? (
-        <div className="rounded-xl border border-dashed border-zinc-300 bg-white p-10 text-center">
-          <p className="text-sm font-medium text-zinc-900">
-            No plots match these filters
-          </p>
-          <p className="mt-1 text-xs text-zinc-500">
-            Try widening your price range or clearing active filter chips.
+      ) : paginatedPlots.length === 0 ? (
+        <div className="flex flex-col items-center justify-center py-16 text-center">
+          <div className="flex h-10 w-10 items-center justify-center rounded-full bg-[var(--bg-subtle)]">
+            <SearchX
+              className="h-4 w-4 text-[var(--text-secondary)]"
+              strokeWidth={1.5}
+            />
+          </div>
+          <p className="mt-3 text-[14px] font-medium text-[var(--text-primary)]">
+            No plots match your filters
           </p>
           <button
             type="button"
             onClick={clearAllFilters}
-            className="mt-4 h-8 rounded-lg bg-zinc-900 px-3.5 text-xs font-medium text-white"
+            className="mt-4 inline-flex h-10 items-center rounded-[var(--radius-control)] border border-[var(--border-default)] bg-[var(--bg-surface)] px-4 text-[14px] font-medium text-[var(--text-primary)] transition hover:border-[var(--border-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]/20"
           >
-            Clear all filters
+            Clear filters
           </button>
         </div>
       ) : (
-        <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-          {paginatedPlots.map((plot, idx) => {
-            const area = areas.find((a) => a.id === plot.areaId);
-            const block = blocks.find((b) => b.id === plot.blockId);
-            const city = cities.find((c) => c.id === plot.cityId);
-            const metrics = computeDerivedPlotMetrics({
-              lengthFt: plot.lengthFt,
-              widthFt: plot.widthFt,
-              price: plot.price,
-              sqftPerMarla: area?.sqftPerMarla ?? 225,
-            });
-            const editable = canEditPlot(plot);
-
-            return (
-              <article
-                key={plot.id}
-                onClick={() => setSelectedPlot(plot)}
-                style={{ animationDelay: `${Math.min(idx, 7) * 40}ms` }}
-                className="animate-fade-up group cursor-pointer overflow-hidden rounded-xl border border-zinc-200 bg-white transition duration-200 hover:-translate-y-0.5 hover:border-zinc-300 hover:shadow-[0_10px_28px_-10px_rgba(24,24,27,0.12)] active:scale-[0.99]"
-              >
-                {plot.photos.length > 0 && (
-                  <div className="relative aspect-[16/9] w-full overflow-hidden bg-zinc-100">
-                    <img
-                      src={plot.photos[0]}
-                      alt={`Plot ${plot.plotNumber} in ${area?.name ?? ""}`}
-                      loading={idx < 4 ? "eager" : "lazy"}
-                      decoding="async"
-                      className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03]"
-                    />
-                    <div className="pointer-events-none absolute inset-0 flex items-center justify-center bg-zinc-950/25 opacity-0 transition-opacity duration-200 group-hover:opacity-100">
-                      <span className="rounded-md bg-zinc-950/80 px-2.5 py-1 text-[11px] font-medium text-white backdrop-blur-xs">
-                        Click to see details
-                      </span>
-                    </div>
-                    {plot.photos.length > 1 && (
-                      <span className="absolute bottom-2 right-2 rounded bg-zinc-950/70 px-1.5 py-0.5 text-[10px] font-medium text-white backdrop-blur-xs">
-                        {plot.photos.length} photos
-                      </span>
-                    )}
-                  </div>
-                )}
-
-                <div className="p-4">
-                  <div className="flex items-start justify-between gap-3">
-                    <div className="min-w-0 flex-1">
-                      <div className="flex flex-wrap items-center gap-2">
-                        <span className="text-sm font-semibold text-zinc-900">
-                          Plot {plot.plotNumber}
-                        </span>
-                        <span className="inline-flex items-center gap-1 text-[11px] font-medium capitalize text-zinc-500">
-                          <span
-                            className={`h-1.5 w-1.5 rounded-full ${
-                              plot.status === "available"
-                                ? "bg-emerald-500"
-                                : "bg-zinc-400"
-                            }`}
-                          />
-                          {plot.status}
-                        </span>
-                      </div>
-                      <p className="mt-0.5 flex items-center gap-1 text-xs text-zinc-500">
-                        <MapPin className="h-3 w-3 shrink-0 text-zinc-400" />
-                        <span className="truncate">
-                          {area?.name} · {block?.name} ({city?.name})
-                        </span>
-                      </p>
-                    </div>
-
-                    <div className="shrink-0 text-right">
-                      <div className="text-sm font-semibold tabular-nums text-zinc-900">
-                        {formatPKRCompact(plot.price)}
-                      </div>
-                      <div className="text-[11px] tabular-nums text-zinc-500">
-                        {formatPKRCompact(metrics.pricePerMarla)} / marla
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className="mt-2.5 flex flex-wrap items-center gap-1.5 text-[11px]">
-                    <span className="rounded bg-zinc-100 px-1.5 py-0.5 font-medium text-zinc-800">
-                      {plot.marlaLabel} ({plot.widthFt}×{plot.lengthFt} ft ·{" "}
-                      {plot.sqFt.toLocaleString()} sq ft)
-                    </span>
-                    <span className="rounded bg-zinc-100 px-1.5 py-0.5 tabular-nums text-zinc-600">
-                      {formatPKRFull(metrics.pricePerSqFt)} / sq ft
-                    </span>
-                    {plot.features.corner && (
-                      <span className="rounded border border-zinc-200 px-1.5 py-0.5 text-zinc-600">
-                        Corner
-                      </span>
-                    )}
-                    {plot.features.parkFacing && (
-                      <span className="rounded border border-zinc-200 px-1.5 py-0.5 text-zinc-600">
-                        Park-facing
-                      </span>
-                    )}
-                    {plot.features.mainRoad && (
-                      <span className="rounded border border-zinc-200 px-1.5 py-0.5 text-zinc-600">
-                        Main Road
-                      </span>
-                    )}
-                  </div>
-
-                  {plot.notes && (
-                    <p className="mt-2 line-clamp-2 text-xs leading-relaxed text-zinc-500">
-                      {plot.notes}
-                    </p>
-                  )}
-
-                  <div className="mt-3 flex items-center justify-between border-t border-zinc-100 pt-2.5 text-[11px] text-zinc-400">
-                    <div className="flex items-center gap-3">
-                      <span className="inline-flex items-center gap-1">
-                        <History className="h-3 w-3" />
-                        {plot.priceHistory.length} price points
-                      </span>
-                      <span>By {plot.createdByName}</span>
-                    </div>
-
-                    {editable && (
-                      <Link
-                        href={`/plots/${plot.id}/edit`}
-                        onClick={(e) => e.stopPropagation()}
-                        className="inline-flex items-center gap-1 rounded px-1.5 py-0.5 font-medium text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900"
-                      >
-                        <Edit3 className="h-3 w-3" /> Edit
-                      </Link>
-                    )}
-                  </div>
-                </div>
-              </article>
-            );
-          })}
-        </div>
-      )}
-
-      {/* Pagination */}
-      {totalPages > 1 && (
-        <div className="flex items-center justify-between rounded-xl border border-zinc-200 bg-white px-4 py-2.5 text-xs">
-          <span className="text-zinc-500">
-            Page <strong className="font-medium text-zinc-900">{safePage}</strong>{" "}
-            of <strong className="font-medium text-zinc-900">{totalPages}</strong>{" "}
-            ({filteredPlots.length} total)
-          </span>
-          <div className="flex items-center gap-1.5">
-            <button
-              type="button"
-              disabled={safePage <= 1}
-              onClick={() => updateFilters({ page: safePage - 1 })}
-              className="inline-flex h-9 sm:h-7 items-center gap-1 rounded-md border border-zinc-200 px-3 sm:px-2.5 font-medium text-zinc-700 disabled:opacity-40"
-            >
-              <ChevronLeft className="h-3.5 w-3.5" /> Prev
-            </button>
-            <button
-              type="button"
-              disabled={safePage >= totalPages}
-              onClick={() => updateFilters({ page: safePage + 1 })}
-              className="inline-flex h-9 sm:h-7 items-center gap-1 rounded-md border border-zinc-200 px-3 sm:px-2.5 font-medium text-zinc-700 disabled:opacity-40"
-            >
-              Next <ChevronRight className="h-3.5 w-3.5" />
-            </button>
-          </div>
-        </div>
-      )}
-
-      {/* Mobile Bottom Sheet Filters (portaled to body so fixed inset-0 always covers viewport) */}
-      {mobileSheetOpen &&
-        typeof document !== "undefined" &&
-        createPortal(
-          <div className="animate-backdrop-in fixed inset-0 z-[70] flex flex-col justify-end bg-zinc-950/45 md:hidden">
-            <div
-              className="flex-1"
-              onClick={() => setMobileSheetOpen(false)}
+        <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+          {paginatedPlots.map((plot, idx) => (
+            <PlotCard
+              key={plot.id}
+              plot={plot}
+              city={cities.find((c) => c.id === plot.cityId)}
+              area={areas.find((a) => a.id === plot.areaId)}
+              block={blocks.find((b) => b.id === plot.blockId)}
+              editable={canEditPlot(plot)}
+              priority={idx < 6}
+              onSelect={setSelectedPlot}
             />
-            <div className="animate-sheet-up flex max-h-[85dvh] flex-col rounded-t-2xl bg-white shadow-2xl">
-              <div className="flex items-center justify-between border-b border-zinc-100 px-5 py-3.5">
-                <div className="flex items-center gap-2">
-                  <SlidersHorizontal className="h-4 w-4 text-zinc-500" />
-                  <h2 className="text-sm font-semibold text-zinc-900">
-                    Filter & Sort Plots
-                  </h2>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => setMobileSheetOpen(false)}
-                  aria-label="Close filters"
-                  className="rounded-lg p-1.5 text-zinc-400 hover:bg-zinc-100 hover:text-zinc-700"
-                >
-                  <X className="h-4 w-4" />
-                </button>
-              </div>
+          ))}
+        </div>
+      )}
 
-              <div className="flex-1 overflow-y-auto px-5 py-4">
-                {FilterControls}
-              </div>
+      {/* Minimal Text Pagination (no bordered container) */}
+      {totalPages > 1 && (
+        <div className="flex items-center justify-between pt-2 text-[13px] text-[var(--text-secondary)]">
+          <button
+            type="button"
+            disabled={safePage <= 1}
+            onClick={() => updateFilters({ page: safePage - 1 })}
+            className="inline-flex h-10 items-center gap-1 rounded-[var(--radius-control)] px-2 font-medium text-[var(--text-primary)] transition hover:bg-[var(--bg-subtle)] disabled:pointer-events-none disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]/20"
+          >
+            <ChevronLeft className="h-4 w-4 text-[var(--text-secondary)]" strokeWidth={1.5} />
+            <span>Prev</span>
+          </button>
 
-              <div className="flex gap-2 border-t border-zinc-100 bg-white px-5 py-3.5 pb-[calc(0.875rem+env(safe-area-inset-bottom))]">
-                <button
-                  type="button"
-                  onClick={() => {
-                    clearAllFilters();
-                    setMobileSheetOpen(false);
-                  }}
-                  className="h-10 flex-1 rounded-lg border border-zinc-200 text-xs font-medium text-zinc-700 active:scale-[0.98]"
-                >
-                  Clear All
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setMobileSheetOpen(false)}
-                  className="h-10 flex-1 rounded-lg bg-zinc-900 text-xs font-medium text-white active:scale-[0.98]"
-                >
-                  Show {filteredPlots.length} Plots
-                </button>
-              </div>
-            </div>
-          </div>,
-          document.body
-        )}
+          <span className="tabular-nums">
+            Page {safePage} of {totalPages}
+          </span>
 
+          <button
+            type="button"
+            disabled={safePage >= totalPages}
+            onClick={() => updateFilters({ page: safePage + 1 })}
+            className="inline-flex h-10 items-center gap-1 rounded-[var(--radius-control)] px-2 font-medium text-[var(--text-primary)] transition hover:bg-[var(--bg-subtle)] disabled:pointer-events-none disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]/20"
+          >
+            <span>Next</span>
+            <ChevronRight className="h-4 w-4 text-[var(--text-secondary)]" strokeWidth={1.5} />
+          </button>
+        </div>
+      )}
+
+      {/* Detail Modal */}
       {selectedPlot &&
         typeof document !== "undefined" &&
         createPortal(
@@ -859,33 +461,35 @@ function PlotDetailModal({
   });
 
   return (
-    <div className="animate-backdrop-in fixed inset-0 z-[70] flex items-end justify-center bg-zinc-950/45 p-0 sm:items-center sm:p-4">
-      <div className="animate-sheet-up max-h-[90dvh] w-full max-w-lg overflow-y-auto rounded-t-2xl bg-white p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] shadow-xl sm:rounded-xl sm:p-6">
+    <div className="animate-backdrop-in fixed inset-0 z-[70] flex items-end justify-center bg-neutral-950/40 p-0 sm:items-center sm:p-4">
+      <div className="animate-sheet-up max-h-[90dvh] w-full max-w-lg overflow-y-auto rounded-t-[var(--radius-card)] bg-[var(--bg-surface)] p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] shadow-sm sm:rounded-[var(--radius-card)] sm:p-6">
         <div className="flex items-start justify-between gap-3">
           <div>
-            <span className="text-[11px] font-medium text-zinc-500">
+            <span className="flex items-center gap-1 text-[12px] text-[var(--text-secondary)]">
+              <MapPin className="h-4 w-4 text-[var(--text-secondary)]" strokeWidth={1.5} />
               {city?.name} · {area?.name}
             </span>
-            <h2 className="mt-0.5 text-base font-semibold text-zinc-900">
+            <h2 className="mt-1 text-[18px] font-semibold text-[var(--text-primary)]">
               Plot {plot.plotNumber} — {block?.name}
             </h2>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="rounded p-1 text-zinc-400 hover:bg-zinc-100"
+            aria-label="Close details"
+            className="rounded-[var(--radius-control)] p-1.5 text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)]"
           >
-            <X className="h-4 w-4" />
+            <X className="h-4 w-4" strokeWidth={1.5} />
           </button>
         </div>
 
         {plot.photos.length > 0 && (
-          <div className="mt-3 space-y-2">
-            <div className="overflow-hidden rounded-lg border border-zinc-200 bg-zinc-100">
+          <div className="mt-4 space-y-2">
+            <div className="overflow-hidden rounded-[var(--radius-control)] border border-[var(--border-default)] bg-[var(--bg-subtle)]">
               <img
                 src={plot.photos[activePhotoIdx] ?? plot.photos[0]}
                 alt={`Plot ${plot.plotNumber}`}
-                className="h-48 w-full object-cover"
+                className="aspect-[4/3] w-full object-cover"
               />
             </div>
             {plot.photos.length > 1 && (
@@ -895,10 +499,10 @@ function PlotDetailModal({
                     key={idx}
                     type="button"
                     onClick={() => setActivePhotoIdx(idx)}
-                    className={`h-11 w-16 overflow-hidden rounded-md border transition ${
+                    className={`h-12 w-16 overflow-hidden rounded-[var(--radius-control)] border transition ${
                       activePhotoIdx === idx
-                        ? "border-zinc-900"
-                        : "border-zinc-200 opacity-65 hover:opacity-100"
+                        ? "border-[var(--text-primary)]"
+                        : "border-[var(--border-default)] opacity-70 hover:opacity-100"
                     }`}
                   >
                     <img src={src} alt="" className="h-full w-full object-cover" />
@@ -909,70 +513,76 @@ function PlotDetailModal({
           </div>
         )}
 
-        <div className="mt-3.5 grid grid-cols-2 divide-x divide-zinc-200 rounded-lg border border-zinc-200 bg-zinc-50 p-3">
+        <div className="mt-4 grid grid-cols-2 divide-x divide-[var(--border-default)] rounded-[var(--radius-control)] border border-[var(--border-default)] bg-[var(--bg-page)] p-3">
           <div className="pr-3">
-            <div className="text-[11px] text-zinc-500">Recorded Price</div>
-            <div className="text-sm font-semibold tabular-nums text-zinc-900">
+            <div className="text-[12px] text-[var(--text-secondary)]">
+              Recorded Price
+            </div>
+            <div className="text-[18px] font-semibold tabular-nums text-[var(--text-primary)]">
               {formatPKRCompact(plot.price)}
             </div>
             {plot.askingPrice && (
-              <div className="text-[11px] text-zinc-500">
+              <div className="text-[12px] tabular-nums text-[var(--text-secondary)]">
                 Asking: {formatPKRCompact(plot.askingPrice)}
               </div>
             )}
           </div>
           <div className="pl-3">
-            <div className="text-[11px] text-zinc-500">
+            <div className="text-[12px] text-[var(--text-secondary)]">
               Derived Rate ({area?.sqftPerMarla} sq ft/marla)
             </div>
-            <div className="text-sm font-semibold tabular-nums text-zinc-900">
+            <div className="text-[14px] font-medium tabular-nums text-[var(--text-primary)]">
               {formatPKRCompact(metrics.pricePerMarla)} / marla
             </div>
-            <div className="text-[11px] tabular-nums text-zinc-500">
+            <div className="text-[12px] tabular-nums text-[var(--text-secondary)]">
               {formatPKRFull(metrics.pricePerSqFt)} / sq ft
             </div>
           </div>
         </div>
 
-        <div className="mt-3 space-y-2 text-xs text-zinc-700">
+        <div className="mt-4 space-y-2 text-[14px] text-[var(--text-primary)]">
           <div>
-            <span className="font-medium text-zinc-900">Dimensions:</span>{" "}
-            {plot.widthFt} × {plot.lengthFt} ft ={" "}
-            <strong>{plot.sqFt.toLocaleString()} sq ft</strong> ({plot.marlaLabel})
+            <span className="font-medium">Dimensions:</span>{" "}
+            <span className="tabular-nums">
+              {plot.widthFt} × {plot.lengthFt} ft ={" "}
+              {plot.sqFt.toLocaleString()} sq ft ({plot.marlaLabel})
+            </span>
           </div>
           {plot.contact && (
-            <div className="flex items-center gap-1.5 text-zinc-600">
-              <Phone className="h-3.5 w-3.5 text-zinc-400" />
+            <div className="flex items-center gap-1.5 text-[13px] text-[var(--text-secondary)]">
+              <Phone className="h-4 w-4 text-[var(--text-secondary)]" strokeWidth={1.5} />
               <span>{plot.contact}</span>
             </div>
           )}
           {plot.notes && (
-            <p className="rounded-lg bg-zinc-50 p-3 text-zinc-600">
+            <p className="rounded-[var(--radius-control)] bg-[var(--bg-page)] p-3 text-[13px] text-[var(--text-secondary)]">
               {plot.notes}
             </p>
           )}
         </div>
 
         <div className="mt-4">
-          <h3 className="flex items-center gap-1.5 text-[11px] font-medium uppercase tracking-wider text-zinc-400">
-            <Clock className="h-3.5 w-3.5" />
+          <h3 className="flex items-center gap-1.5 text-[12px] font-medium text-[var(--text-secondary)]">
+            <Clock className="h-4 w-4 text-[var(--text-secondary)]" strokeWidth={1.5} />
             Price History (Append-Only)
           </h3>
-          <div className="mt-2 space-y-2 border-l border-zinc-200 pl-3">
+          <div className="mt-2 space-y-2 border-l border-[var(--border-default)] pl-3">
             {[...plot.priceHistory].reverse().map((entry) => (
               <div
                 key={entry.id}
-                className="flex items-center justify-between text-xs"
+                className="flex items-center justify-between text-[13px]"
               >
                 <div>
-                  <span className="font-semibold tabular-nums text-zinc-900">
+                  <span className="font-medium tabular-nums text-[var(--text-primary)]">
                     {formatPKRCompact(entry.price)}
                   </span>
                   {entry.note && (
-                    <span className="ml-2 text-zinc-500">· {entry.note}</span>
+                    <span className="ml-2 text-[var(--text-secondary)]">
+                      · {entry.note}
+                    </span>
                   )}
                 </div>
-                <span className="text-[11px] text-zinc-400">
+                <span className="text-[12px] tabular-nums text-[var(--text-secondary)]">
                   {formatShortDate(entry.recordedAt)}
                 </span>
               </div>
@@ -980,19 +590,20 @@ function PlotDetailModal({
           </div>
         </div>
 
-        <div className="mt-5 flex justify-end gap-2 border-t border-zinc-100 pt-3">
+        <div className="mt-5 flex justify-end gap-2 border-t border-[var(--border-default)] pt-3">
           {canEditPlot(plot) && (
             <Link
               href={`/plots/${plot.id}/edit`}
-              className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-zinc-900 px-3.5 text-xs font-medium text-white hover:bg-zinc-800"
+              className="inline-flex h-10 items-center gap-1.5 rounded-[var(--radius-control)] border border-[var(--border-default)] bg-[var(--bg-surface)] px-4 text-[14px] font-medium text-[var(--text-primary)] hover:border-[var(--border-hover)]"
             >
-              <Edit3 className="h-3.5 w-3.5" /> Edit / Update Price
+              <Pencil className="h-4 w-4 text-[var(--text-secondary)]" strokeWidth={1.5} />
+              <span>Edit / Update Price</span>
             </Link>
           )}
           <button
             type="button"
             onClick={onClose}
-            className="h-8 rounded-lg border border-zinc-200 px-3.5 text-xs font-medium text-zinc-700 hover:bg-zinc-50"
+            className="h-10 rounded-[var(--radius-control)] border border-[var(--border-default)] bg-[var(--bg-surface)] px-4 text-[14px] font-medium text-[var(--text-primary)] hover:border-[var(--border-hover)]"
           >
             Close
           </button>
@@ -1007,8 +618,10 @@ export default function PlotsPage() {
     <AppShell>
       <Suspense
         fallback={
-          <div className="py-12 text-center text-xs text-zinc-500">
-            Loading listings…
+          <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+            {Array.from({ length: 6 }).map((_, i) => (
+              <PlotCardSkeleton key={i} />
+            ))}
           </div>
         }
       >

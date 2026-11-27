@@ -13,6 +13,7 @@ import {
   RotateCcw,
   UserCheck,
   Users,
+  X,
 } from "lucide-react";
 import { useAppStore } from "@/lib/store";
 
@@ -37,6 +38,12 @@ export function AppShell({
 
   const [switcherOpen, setSwitcherOpen] = useState(false);
   const [switchBanner, setSwitchBanner] = useState<string | null>(null);
+  const [devBannerDismissed, setDevBannerDismissed] = useState(false);
+
+  const showMockBanner =
+    process.env.NODE_ENV !== "production" &&
+    dataMode === "mock" &&
+    !devBannerDismissed;
 
   useEffect(() => {
     if (!hydrated) return;
@@ -60,9 +67,9 @@ export function AppShell({
 
   if (!hydrated || !currentUser) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-zinc-50">
-        <div className="flex items-center gap-2.5 text-xs font-medium text-zinc-500">
-          <div className="h-4 w-4 animate-spin rounded-full border-2 border-zinc-900 border-t-transparent" />
+      <div className="flex min-h-screen items-center justify-center bg-[var(--bg-page)]">
+        <div className="flex items-center gap-2 text-[13px] text-[var(--text-secondary)]">
+          <div className="h-4 w-4 animate-spin rounded-full border-2 border-[var(--text-primary)] border-t-transparent" />
           Loading workspace…
         </div>
       </div>
@@ -97,22 +104,43 @@ export function AppShell({
   };
 
   return (
-    <div className="min-h-screen bg-zinc-50 pb-20 md:pb-10">
-      {/* Minimal Top Bar */}
-      <header className="sticky top-0 z-30 border-b border-zinc-200/80 bg-white/95 backdrop-blur">
-        <div className="mx-auto flex h-14 max-w-6xl items-center justify-between px-4 sm:px-6">
-          <div className="flex items-center gap-8">
-            <Link href="/plots" className="group flex items-center gap-2.5">
-              <div className="flex h-7 w-7 items-center justify-center rounded-md bg-zinc-900 text-white transition-transform duration-200 group-hover:scale-105 group-active:scale-95">
-                <Building2 className="h-3.5 w-3.5" />
-              </div>
-              <span className="text-sm font-semibold tracking-tight text-zinc-900">
+    <div className="min-h-screen bg-[var(--bg-page)] pb-20 md:pb-12">
+      {/* Slim dismissible Mock Data banner only outside production */}
+      {showMockBanner && (
+        <div className="border-b border-[var(--border-default)] bg-[var(--bg-subtle)]">
+          <div className="mx-auto flex h-8 max-w-7xl items-center justify-between px-6 text-[12px] text-[var(--text-secondary)]">
+            <span>Mock Data Mode · Local sample dataset</span>
+            <button
+              type="button"
+              onClick={() => setDevBannerDismissed(true)}
+              aria-label="Dismiss mock mode banner"
+              className="rounded p-0.5 text-[var(--text-secondary)] hover:text-[var(--text-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]/20"
+            >
+              <X className="h-4 w-4" strokeWidth={1.5} />
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* Minimal 56px Top Header */}
+      <header className="sticky top-0 z-30 border-b border-[var(--border-default)] bg-[var(--bg-surface)]">
+        <div className="mx-auto flex h-14 max-w-7xl items-center justify-between px-6">
+          <div className="flex h-full items-center gap-8">
+            <Link
+              href="/plots"
+              className="flex items-center gap-2 text-[var(--text-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]/20"
+            >
+              <Building2
+                className="h-4 w-4 text-[var(--text-primary)]"
+                strokeWidth={1.5}
+              />
+              <span className="text-[14px] font-semibold tracking-tight">
                 PlotPulse PK
               </span>
             </Link>
 
-            {/* Desktop Nav */}
-            <nav className="hidden items-center gap-1 md:flex">
+            {/* Plain-text Desktop Nav with 2px bottom underline */}
+            <nav className="hidden h-full items-center gap-6 md:flex">
               {navItems.map((item) => {
                 const active =
                   item.href === "/plots"
@@ -122,10 +150,10 @@ export function AppShell({
                   <Link
                     key={item.href}
                     href={item.href}
-                    className={`rounded-md px-2.5 py-1.5 text-[13px] font-medium transition ${
+                    className={`inline-flex h-full items-center border-b-2 text-[14px] font-medium transition-colors duration-150 focus-visible:outline-none ${
                       active
-                        ? "bg-zinc-100 text-zinc-900"
-                        : "text-zinc-500 hover:bg-zinc-50 hover:text-zinc-900"
+                        ? "border-[var(--text-primary)] text-[var(--text-primary)]"
+                        : "border-transparent text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
                     }`}
                   >
                     {item.label}
@@ -135,162 +163,152 @@ export function AppShell({
             </nav>
           </div>
 
-          <div className="flex items-center gap-3">
-            <span className="hidden items-center gap-1.5 text-[11px] font-medium text-zinc-500 sm:inline-flex">
-              <span className="relative flex h-2 w-2">
-                <span
-                  className={`absolute inline-flex h-full w-full animate-ping rounded-full opacity-60 ${
-                    dataMode === "mock" ? "bg-amber-400" : "bg-emerald-400"
-                  }`}
-                />
-                <span
-                  className={`relative inline-flex h-2 w-2 rounded-full ${
-                    dataMode === "mock" ? "bg-amber-500" : "bg-emerald-500"
-                  }`}
-                />
+          {/* Right side: Avatar + Name only */}
+          <div className="relative">
+            <button
+              type="button"
+              onClick={() => setSwitcherOpen((o) => !o)}
+              aria-expanded={switcherOpen}
+              className="flex items-center gap-2 rounded-[var(--radius-control)] px-2 py-1.5 text-[14px] text-[var(--text-primary)] transition-colors hover:bg-[var(--bg-subtle)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]/20"
+            >
+              <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[var(--accent)] text-[12px] font-medium text-white">
+                {currentUser.name
+                  .split(" ")
+                  .map((n) => n[0])
+                  .join("")
+                  .slice(0, 2)}
               </span>
-              {dataMode === "mock" ? "Mock Data Mode" : "Supabase Live"}
-            </span>
+              <span className="hidden font-medium sm:inline">
+                {currentUser.name}
+              </span>
+              <ChevronDown
+                className={`h-4 w-4 text-[var(--text-secondary)] transition-transform duration-150 ${
+                  switcherOpen ? "rotate-180" : ""
+                }`}
+                strokeWidth={1.5}
+              />
+            </button>
 
-            <div className="relative">
-              <button
-                type="button"
-                onClick={() => setSwitcherOpen((o) => !o)}
-                className="flex items-center gap-2 rounded-lg border border-zinc-200 bg-white px-2.5 py-1 text-left text-xs transition duration-150 hover:border-zinc-300 active:scale-[0.98]"
-              >
-                <span className="flex h-5 w-5 items-center justify-center rounded-full bg-zinc-900 text-[10px] font-semibold text-white">
-                  {currentUser.name
-                    .split(" ")
-                    .map((n) => n[0])
-                    .join("")
-                    .slice(0, 2)}
-                </span>
-                <span className="hidden font-medium text-zinc-800 sm:inline">
-                  {currentUser.name}
-                </span>
-                <span className="hidden text-[11px] text-zinc-400 sm:inline">
-                  · {currentUser.role}
-                </span>
-                <ChevronDown
-                  className={`h-3.5 w-3.5 text-zinc-400 transition-transform duration-200 ${
-                    switcherOpen ? "rotate-180" : ""
-                  }`}
+            {switcherOpen && (
+              <>
+                <div
+                  className="fixed inset-0 z-40"
+                  onClick={() => setSwitcherOpen(false)}
                 />
-              </button>
-
-              {switcherOpen && (
-                <>
-                  <div
-                    className="fixed inset-0 z-40"
-                    onClick={() => setSwitcherOpen(false)}
-                  />
-                  <div className="animate-pop-in absolute right-0 z-50 mt-1.5 w-68 origin-top-right rounded-xl border border-zinc-200 bg-white p-1.5 shadow-lg">
-                    <div className="border-b border-zinc-100 px-2.5 py-2">
-                      <p className="text-xs font-semibold text-zinc-900">
+                <div className="animate-pop-in absolute right-0 z-50 mt-1.5 w-68 origin-top-right rounded-[var(--radius-card)] border border-[var(--border-default)] bg-[var(--bg-surface)] p-1.5 shadow-sm">
+                  <div className="border-b border-[var(--border-default)] px-2.5 py-2">
+                    <div className="flex items-center justify-between gap-2">
+                      <p className="text-[14px] font-medium text-[var(--text-primary)]">
                         {currentUser.name}
                       </p>
-                      <p className="text-[11px] text-zinc-500">
-                        {currentUser.email} · {currentUser.role.toUpperCase()}
-                      </p>
+                      <span className="rounded bg-[var(--bg-subtle)] px-1.5 py-0.5 text-[12px] font-medium capitalize text-[var(--text-secondary)]">
+                        {currentUser.role}
+                      </span>
                     </div>
+                    <p className="mt-0.5 text-[12px] text-[var(--text-secondary)]">
+                      {currentUser.email}
+                    </p>
+                  </div>
 
-                    {dataMode === "mock" && (
-                      <div className="py-1">
-                        <p className="px-2.5 py-1 text-[10px] font-medium uppercase tracking-wider text-zinc-400">
-                          Switch Demo Persona
-                        </p>
-                        {users.map((u) => (
-                          <button
-                            key={u.id}
-                            type="button"
-                            onClick={() => handleSwitchUser(u.id)}
-                            className={`flex w-full items-center justify-between rounded-md px-2.5 py-1.5 text-left text-xs transition ${
-                              u.id === currentUser.id
-                                ? "bg-zinc-100 text-zinc-900"
-                                : "text-zinc-600 hover:bg-zinc-50"
-                            }`}
-                          >
-                            <div>
-                              <div className="flex items-center gap-1.5 font-medium">
-                                {u.name}
-                                {!u.isActive && (
-                                  <span className="text-[10px] text-rose-600">
-                                    Inactive
-                                  </span>
-                                )}
-                                {u.mustChangePassword && u.isActive && (
-                                  <span className="text-[10px] text-amber-600">
-                                    Temp PW
-                                  </span>
-                                )}
-                              </div>
-                              <div className="text-[11px] text-zinc-400">
-                                {u.role} · {u.email}
-                              </div>
-                            </div>
-                            {u.id === currentUser.id && (
-                              <UserCheck className="h-3.5 w-3.5 text-zinc-900" />
-                            )}
-                          </button>
-                        ))}
-                      </div>
-                    )}
-
-                    <div className="flex flex-col gap-0.5 border-t border-zinc-100 pt-1">
-                      {dataMode === "mock" && (
+                  {dataMode === "mock" && (
+                    <div className="py-1">
+                      <p className="px-2.5 py-1 text-[12px] font-medium text-[var(--text-secondary)]">
+                        Switch Demo Persona
+                      </p>
+                      {users.map((u) => (
                         <button
+                          key={u.id}
                           type="button"
-                          onClick={() => {
-                            resetMockData();
-                            setSwitcherOpen(false);
-                          }}
-                          className="flex w-full items-center gap-2 rounded-md px-2.5 py-1.5 text-xs text-zinc-600 hover:bg-zinc-50"
+                          onClick={() => handleSwitchUser(u.id)}
+                          className={`flex w-full items-center justify-between rounded-[var(--radius-control)] px-2.5 py-1.5 text-left text-[13px] transition-colors ${
+                            u.id === currentUser.id
+                              ? "bg-[var(--bg-subtle)] text-[var(--text-primary)]"
+                              : "text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)]"
+                          }`}
                         >
-                          <RotateCcw className="h-3.5 w-3.5" />
-                          Reset mock dataset
+                          <div>
+                            <div className="flex items-center gap-1.5 font-medium text-[var(--text-primary)]">
+                              {u.name}
+                              {!u.isActive && (
+                                <span className="text-[12px] text-[var(--text-secondary)]">
+                                  (Inactive)
+                                </span>
+                              )}
+                              {u.mustChangePassword && u.isActive && (
+                                <span className="text-[12px] text-[var(--text-secondary)]">
+                                  (Temp PW)
+                                </span>
+                              )}
+                            </div>
+                            <div className="text-[12px] text-[var(--text-secondary)]">
+                              {u.role} · {u.email}
+                            </div>
+                          </div>
+                          {u.id === currentUser.id && (
+                            <UserCheck
+                              className="h-4 w-4 text-[var(--text-primary)]"
+                              strokeWidth={1.5}
+                            />
+                          )}
                         </button>
-                      )}
+                      ))}
+                    </div>
+                  )}
+
+                  <div className="flex flex-col gap-0.5 border-t border-[var(--border-default)] pt-1">
+                    {dataMode === "mock" && (
                       <button
                         type="button"
-                        onClick={async () => {
+                        onClick={() => {
+                          resetMockData();
                           setSwitcherOpen(false);
-                          await signOut();
-                          router.push("/login");
                         }}
-                        className="flex w-full items-center gap-2 rounded-md px-2.5 py-1.5 text-xs text-rose-600 hover:bg-rose-50"
+                        className="flex w-full items-center gap-2 rounded-[var(--radius-control)] px-2.5 py-1.5 text-[13px] text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)]"
                       >
-                        <LogOut className="h-3.5 w-3.5" />
-                        Sign out
+                        <RotateCcw className="h-4 w-4" strokeWidth={1.5} />
+                        Reset mock dataset
                       </button>
-                    </div>
+                    )}
+                    <button
+                      type="button"
+                      onClick={async () => {
+                        setSwitcherOpen(false);
+                        await signOut();
+                        router.push("/login");
+                      }}
+                      className="flex w-full items-center gap-2 rounded-[var(--radius-control)] px-2.5 py-1.5 text-[13px] text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)]"
+                    >
+                      <LogOut className="h-4 w-4" strokeWidth={1.5} />
+                      Sign out
+                    </button>
                   </div>
-                </>
-              )}
-            </div>
+                </div>
+              </>
+            )}
           </div>
         </div>
       </header>
 
       {switchBanner && (
-        <div className="mx-auto mt-3 max-w-6xl px-4 sm:px-6">
-          <div className="rounded-lg border border-rose-200 bg-rose-50 px-3.5 py-2 text-xs text-rose-800">
+        <div className="mx-auto mt-3 max-w-7xl px-6">
+          <div className="rounded-[var(--radius-control)] border border-[var(--border-default)] bg-[var(--bg-surface)] px-3.5 py-2 text-[13px] text-[var(--text-primary)]">
             {switchBanner}
           </div>
         </div>
       )}
 
-      {/* Main Content (opacity-only transition avoids trapping position:fixed descendants) */}
+      {/* Main Content */}
       <main
         key={pathname}
-        className="animate-page-in mx-auto max-w-6xl px-4 py-4 sm:px-6 sm:py-6"
+        className="animate-page-in mx-auto max-w-7xl px-6 py-6"
       >
         {children}
       </main>
 
       {/* Mobile Bottom Navigation */}
-      <nav className="fixed inset-x-0 bottom-0 z-30 border-t border-zinc-200 bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden">
+      <nav className="fixed inset-x-0 bottom-0 z-30 border-t border-[var(--border-default)] bg-[var(--bg-surface)] pb-[env(safe-area-inset-bottom)] md:hidden">
         <div
-          className={`grid h-15 ${
+          className={`grid h-14 ${
             navItems.length === 4 ? "grid-cols-4" : "grid-cols-3"
           }`}
         >
@@ -304,15 +322,13 @@ export function AppShell({
               <Link
                 key={item.href}
                 href={item.href}
-                className={`flex min-h-[44px] flex-col items-center justify-center gap-0.5 text-[11px] font-medium transition ${
-                  active ? "text-zinc-900" : "text-zinc-400"
+                className={`flex min-h-[44px] flex-col items-center justify-center gap-0.5 text-[12px] font-medium transition-colors ${
+                  active
+                    ? "text-[var(--text-primary)]"
+                    : "text-[var(--text-secondary)]"
                 }`}
               >
-                <Icon
-                  className={`h-4.5 w-4.5 ${
-                    active ? "stroke-[2.2]" : "stroke-[1.75]"
-                  }`}
-                />
+                <Icon className="h-4 w-4" strokeWidth={1.5} />
                 <span>{item.label}</span>
               </Link>
             );
