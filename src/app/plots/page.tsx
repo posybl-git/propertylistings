@@ -280,7 +280,7 @@ function PlotsContent() {
   }, [filters, cities, areas, blocks]);
 
   const inputCls =
-    "h-9 rounded-lg border border-zinc-200 bg-white px-2.5 text-xs font-medium text-zinc-700 outline-none transition focus:border-zinc-900";
+    "h-10 sm:h-9 w-full rounded-lg border border-zinc-200 bg-white px-2.5 text-sm sm:text-xs font-medium text-zinc-700 outline-none transition focus:border-zinc-900";
 
   const FilterControls = (
     <div className="space-y-2.5">
@@ -424,7 +424,7 @@ function PlotsContent() {
               key={item.label}
               type="button"
               onClick={item.toggle}
-              className={`h-7 rounded-md border px-2.5 text-[11px] font-medium transition ${
+              className={`h-8 sm:h-7 rounded-md border px-2.5 text-xs sm:text-[11px] font-medium transition ${
                 item.active
                   ? "border-zinc-900 bg-zinc-900 text-white"
                   : "border-zinc-200 bg-white text-zinc-600 hover:border-zinc-300 hover:text-zinc-900"
@@ -438,7 +438,7 @@ function PlotsContent() {
         <select
           value={filters.sort}
           onChange={(e) => updateFilters({ sort: e.target.value as SortOption })}
-          className="h-7 rounded-md border border-zinc-200 bg-white px-2.5 text-[11px] font-medium text-zinc-700 outline-none focus:border-zinc-900"
+          className="h-9 sm:h-7 w-full sm:w-auto rounded-md border border-zinc-200 bg-white px-2.5 text-xs sm:text-[11px] font-medium text-zinc-700 outline-none focus:border-zinc-900"
         >
           <option value="newest">Sort: Newest</option>
           <option value="price_asc">Price: Low to High</option>
@@ -466,7 +466,7 @@ function PlotsContent() {
 
         <Link
           href="/plots/new"
-          className="inline-flex h-9 items-center justify-center gap-1.5 rounded-lg bg-zinc-900 px-3.5 text-xs font-medium text-white transition hover:bg-zinc-800"
+          className="inline-flex h-9 shrink-0 items-center justify-center gap-1.5 rounded-lg bg-zinc-900 px-3.5 text-xs font-medium text-white transition hover:bg-zinc-800"
         >
           <Plus className="h-3.5 w-3.5" />
           Add Plot
@@ -476,20 +476,20 @@ function PlotsContent() {
       {/* Unified Search + Filter Surface */}
       <div className="space-y-2.5 rounded-xl border border-zinc-200 bg-white p-3">
         <div className="flex gap-2">
-          <div className="relative flex-1">
-            <Search className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-zinc-400" />
+          <div className="relative min-w-0 flex-1">
+            <Search className="pointer-events-none absolute left-3 top-3 sm:top-2.5 h-4 w-4 text-zinc-400" />
             <input
               type="text"
               value={filters.q}
               onChange={(e) => updateFilters({ q: e.target.value })}
               placeholder="Search plot #, society, block, or notes…"
-              className="h-9 w-full rounded-lg border border-zinc-200 bg-zinc-50/50 pl-9 pr-3 text-sm text-zinc-900 outline-none transition focus:border-zinc-900 focus:bg-white"
+              className="h-10 sm:h-9 w-full rounded-lg border border-zinc-200 bg-zinc-50/50 pl-9 pr-3 text-sm text-zinc-900 outline-none transition focus:border-zinc-900 focus:bg-white"
             />
           </div>
           <button
             type="button"
             onClick={() => setMobileSheetOpen(true)}
-            className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-zinc-200 bg-white px-3 text-xs font-medium text-zinc-700 md:hidden"
+            className="inline-flex h-10 shrink-0 items-center gap-1.5 rounded-lg border border-zinc-200 bg-white px-3 text-xs font-medium text-zinc-700 md:hidden"
           >
             <SlidersHorizontal className="h-3.5 w-3.5" />
             Filters
@@ -693,7 +693,7 @@ function PlotsContent() {
               type="button"
               disabled={safePage <= 1}
               onClick={() => updateFilters({ page: safePage - 1 })}
-              className="inline-flex h-7 items-center gap-1 rounded-md border border-zinc-200 px-2.5 font-medium text-zinc-700 disabled:opacity-40"
+              className="inline-flex h-9 sm:h-7 items-center gap-1 rounded-md border border-zinc-200 px-3 sm:px-2.5 font-medium text-zinc-700 disabled:opacity-40"
             >
               <ChevronLeft className="h-3.5 w-3.5" /> Prev
             </button>
@@ -701,7 +701,7 @@ function PlotsContent() {
               type="button"
               disabled={safePage >= totalPages}
               onClick={() => updateFilters({ page: safePage + 1 })}
-              className="inline-flex h-7 items-center gap-1 rounded-md border border-zinc-200 px-2.5 font-medium text-zinc-700 disabled:opacity-40"
+              className="inline-flex h-9 sm:h-7 items-center gap-1 rounded-md border border-zinc-200 px-3 sm:px-2.5 font-medium text-zinc-700 disabled:opacity-40"
             >
               Next <ChevronRight className="h-3.5 w-3.5" />
             </button>
@@ -781,7 +781,7 @@ function PlotDetailModal({
 
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center bg-zinc-950/40 p-0 sm:items-center sm:p-4">
-      <div className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-t-2xl bg-white p-5 shadow-xl sm:rounded-xl sm:p-6">
+      <div className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-t-2xl bg-white p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] shadow-xl sm:rounded-xl sm:p-6">
         <div className="flex items-start justify-between gap-3">
           <div>
             <span className="text-[11px] font-medium text-zinc-500">

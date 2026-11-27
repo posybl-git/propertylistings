@@ -254,7 +254,7 @@ export default function AnalyticsPage() {
 
         {/* Charts Grid */}
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-          <div className="rounded-xl border border-zinc-200 bg-white p-4 sm:p-5">
+          <div className="min-w-0 rounded-xl border border-zinc-200 bg-white p-4 sm:p-5">
             <h2 className="text-sm font-semibold text-zinc-900">
               Average vs. Median Price / Marla by Area
             </h2>
@@ -264,7 +264,7 @@ export default function AnalyticsPage() {
             <MarketAvgMedianChart summaries={summaries} />
           </div>
 
-          <div className="rounded-xl border border-zinc-200 bg-white p-4 sm:p-5">
+          <div className="min-w-0 rounded-xl border border-zinc-200 bg-white p-4 sm:p-5">
             <h2 className="text-sm font-semibold text-zinc-900">
               Price Trends Over Time per Area
             </h2>
@@ -370,7 +370,7 @@ export default function AnalyticsPage() {
         </section>
 
         {/* Supply Counts Chart */}
-        <section className="rounded-xl border border-zinc-200 bg-white p-4 sm:p-5">
+        <section className="min-w-0 rounded-xl border border-zinc-200 bg-white p-4 sm:p-5">
           <h2 className="text-sm font-semibold text-zinc-900">
             Supply Counts (Available vs. Sold)
           </h2>

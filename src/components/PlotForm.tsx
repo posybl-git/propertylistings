@@ -218,7 +218,7 @@ export function PlotForm({ existingPlot }: PlotFormProps) {
   };
 
   const fieldCls =
-    "h-9 w-full rounded-lg border border-zinc-200 bg-white px-3 text-sm text-zinc-900 outline-none transition focus:border-zinc-900";
+    "h-10 sm:h-9 w-full rounded-lg border border-zinc-200 bg-white px-3 text-sm text-zinc-900 outline-none transition focus:border-zinc-900";
 
   return (
     <form onSubmit={handleSubmit} className="mx-auto max-w-2xl space-y-4">

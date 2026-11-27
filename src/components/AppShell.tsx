@@ -274,10 +274,10 @@ export function AppShell({
       )}
 
       {/* Main Content */}
-      <main className="mx-auto max-w-6xl px-4 py-6 sm:px-6">{children}</main>
+      <main className="mx-auto max-w-6xl px-4 py-4 sm:px-6 sm:py-6">{children}</main>
 
       {/* Mobile Bottom Navigation */}
-      <nav className="fixed inset-x-0 bottom-0 z-30 border-t border-zinc-200 bg-white/95 backdrop-blur md:hidden">
+      <nav className="fixed inset-x-0 bottom-0 z-30 border-t border-zinc-200 bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden">
         <div
           className={`grid h-15 ${
             navItems.length === 4 ? "grid-cols-4" : "grid-cols-3"
@@ -293,7 +293,7 @@ export function AppShell({
               <Link
                 key={item.href}
                 href={item.href}
-                className={`flex flex-col items-center justify-center gap-0.5 text-[11px] font-medium transition ${
+                className={`flex min-h-[44px] flex-col items-center justify-center gap-0.5 text-[11px] font-medium transition ${
                   active ? "text-zinc-900" : "text-zinc-400"
                 }`}
               >
