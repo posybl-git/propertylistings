@@ -106,14 +106,9 @@ export function AppShell({
               <div className="flex h-7 w-7 items-center justify-center rounded-md bg-zinc-900 text-white transition-transform duration-200 group-hover:scale-105 group-active:scale-95">
                 <Building2 className="h-3.5 w-3.5" />
               </div>
-              <div className="flex items-baseline gap-2">
-                <span className="text-sm font-semibold tracking-tight text-zinc-900">
-                  PlotPulse PK
-                </span>
-                <span className="hidden text-[11px] text-zinc-400 sm:inline">
-                  Islamabad · Rawalpindi
-                </span>
-              </div>
+              <span className="text-sm font-semibold tracking-tight text-zinc-900">
+                PlotPulse PK
+              </span>
             </Link>
 
             {/* Desktop Nav */}
