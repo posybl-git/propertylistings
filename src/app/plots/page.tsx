@@ -103,6 +103,29 @@ function PlotsContent() {
 
   const [mobileSheetOpen, setMobileSheetOpen] = useState(false);
   const [selectedPlot, setSelectedPlot] = useState<PlotListing | null>(null);
+  const [searchDraft, setSearchDraft] = useState(filters.q);
+
+  useEffect(() => {
+    setSearchDraft(filters.q);
+  }, [filters.q]);
+
+  useEffect(() => {
+    const trimmedDraft = searchDraft.trim();
+    const trimmedUrl = filters.q.trim();
+    if (trimmedDraft === trimmedUrl) return;
+
+    const timer = window.setTimeout(() => {
+      const next: PlotFilterState = {
+        ...filters,
+        q: trimmedDraft,
+        page: 1,
+      };
+      const qs = buildSearchParams(next);
+      router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false });
+    }, 250);
+
+    return () => window.clearTimeout(timer);
+  }, [searchDraft, filters, pathname, router]);
 
   useEffect(() => {
     if (!mobileSheetOpen && !selectedPlot) return;
@@ -116,6 +139,7 @@ function PlotsContent() {
   const updateFilters = (patch: Partial<PlotFilterState>) => {
     const next: PlotFilterState = {
       ...filters,
+      q: searchDraft.trim(),
       ...patch,
       page: "page" in patch ? (patch.page ?? 1) : 1,
     };
@@ -124,6 +148,7 @@ function PlotsContent() {
   };
 
   const clearAllFilters = () => {
+    setSearchDraft("");
     router.replace(pathname, { scroll: false });
   };
 
@@ -144,7 +169,7 @@ function PlotsContent() {
   );
 
   const filteredPlots = useMemo(() => {
-    const q = filters.q.trim().toLowerCase();
+    const q = searchDraft.trim().toLowerCase();
     const list = plots.filter((p) => {
       if (filters.cityId && p.cityId !== filters.cityId) return false;
       if (filters.areaId && p.areaId !== filters.areaId) return false;
@@ -161,12 +186,14 @@ function PlotsContent() {
       if (filters.mineOnly && p.createdBy !== currentUser?.id) return false;
 
       if (q) {
+        const cityName =
+          cities.find((c) => c.id === p.cityId)?.name.toLowerCase() ?? "";
         const areaName =
           areas.find((a) => a.id === p.areaId)?.name.toLowerCase() ?? "";
         const blockName =
           blocks.find((b) => b.id === p.blockId)?.name.toLowerCase() ?? "";
         const haystack =
-          `${p.plotNumber} ${areaName} ${blockName} ${p.notes} ${p.contact}`.toLowerCase();
+          `${cityName} ${areaName} ${blockName} ${p.plotNumber} ${p.marlaLabel} ${p.notes} ${p.contact}`.toLowerCase();
         if (!haystack.includes(q)) return false;
       }
 
@@ -194,10 +221,11 @@ function PlotsContent() {
         );
     }
     return sorted;
-  }, [plots, filters, areas, blocks, currentUser?.id]);
+  }, [plots, filters, searchDraft, cities, areas, blocks, currentUser?.id]);
 
   const totalPages = Math.max(1, Math.ceil(filteredPlots.length / PAGE_SIZE));
-  const safePage = Math.min(filters.page, totalPages);
+  const isTypingSearch = searchDraft.trim() !== filters.q.trim();
+  const safePage = isTypingSearch ? 1 : Math.min(filters.page, totalPages);
   const paginatedPlots = useMemo(() => {
     const start = (safePage - 1) * PAGE_SIZE;
     return filteredPlots.slice(start, start + PAGE_SIZE);
@@ -205,11 +233,14 @@ function PlotsContent() {
 
   const activeChips = useMemo(() => {
     const chips: { key: string; label: string; onRemove: () => void }[] = [];
-    if (filters.q.trim()) {
+    if (searchDraft.trim()) {
       chips.push({
         key: "q",
-        label: `Search: "${filters.q.trim()}"`,
-        onRemove: () => updateFilters({ q: "" }),
+        label: `Search: "${searchDraft.trim()}"`,
+        onRemove: () => {
+          setSearchDraft("");
+          updateFilters({ q: "" });
+        },
       });
     }
     if (filters.cityId) {
@@ -287,10 +318,10 @@ function PlotsContent() {
       });
     }
     return chips;
-  }, [filters, cities, areas, blocks]);
+  }, [filters, searchDraft, cities, areas, blocks]);
 
   const inputCls =
-    "h-10 sm:h-9 w-full rounded-lg border border-zinc-200 bg-white px-2.5 text-sm sm:text-xs font-medium text-zinc-700 outline-none transition focus:border-zinc-900";
+    "h-10 sm:h-9 w-full rounded-lg border border-zinc-200 bg-white px-2.5 text-base sm:text-xs font-medium text-zinc-700 outline-none transition focus:border-zinc-900";
 
   const FilterControls = (
     <div className="space-y-2.5">
@@ -488,12 +519,28 @@ function PlotsContent() {
           <div className="relative min-w-0 flex-1">
             <Search className="pointer-events-none absolute left-3 top-3 sm:top-2.5 h-4 w-4 text-zinc-400" />
             <input
-              type="text"
-              value={filters.q}
-              onChange={(e) => updateFilters({ q: e.target.value })}
+              type="search"
+              enterKeyHint="search"
+              autoComplete="off"
+              autoCorrect="off"
+              value={searchDraft}
+              onChange={(e) => setSearchDraft(e.target.value)}
               placeholder="Search plot #, society, block, or notes…"
-              className="h-10 sm:h-9 w-full rounded-lg border border-zinc-200 bg-zinc-50/50 pl-9 pr-3 text-sm text-zinc-900 outline-none transition focus:border-zinc-900 focus:bg-white"
+              className="h-10 sm:h-9 w-full rounded-lg border border-zinc-200 bg-zinc-50/50 pl-9 pr-8 text-base sm:text-sm text-zinc-900 outline-none transition focus:border-zinc-900 focus:bg-white [&::-webkit-search-cancel-button]:hidden"
             />
+            {searchDraft && (
+              <button
+                type="button"
+                aria-label="Clear search"
+                onClick={() => {
+                  setSearchDraft("");
+                  updateFilters({ q: "" });
+                }}
+                className="absolute right-2 top-2 sm:top-1.5 rounded p-1 text-zinc-400 hover:bg-zinc-200/60 hover:text-zinc-700"
+              >
+                <X className="h-3.5 w-3.5" />
+              </button>
+            )}
           </div>
           <button
             type="button"
