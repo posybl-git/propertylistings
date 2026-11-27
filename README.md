@@ -110,7 +110,14 @@ Database migrations, RLS policies, custom JWT hook, analytics views, and Islamab
 - `supabase/migrations/0003_analytics_views_and_cron.sql` — `v_area_size_market_summary` view and `refresh_market_stats_daily` function
 - `supabase/seed.sql` — Islamabad & Rawalpindi cities, areas (`sqft_per_marla`), and blocks
 
-See [`supabase/README.md`](./supabase/README.md) for the step-by-step setup checklist (disabling public signup, enabling the Custom Access Token Hook, and creating the initial Admin user).
+To connect a Supabase project:
+
+1. **Create a Supabase Project** in a nearby region (e.g., Mumbai `ap-south-1` or Singapore `ap-southeast-1`).
+2. **Disable Public Signups:** In **Authentication -> Providers -> Email**, turn **OFF** "Allow new users to sign up", and enable MFA for your admin account.
+3. **Run SQL Migrations & Seed:** Execute `0001_initial_schema.sql`, `0002_auth_hook_and_rls.sql`, `0003_analytics_views_and_cron.sql`, and `supabase/seed.sql` in order.
+4. **Enable Custom Access Token Hook:** In **Authentication -> Hooks -> Custom Access Token (JWT)**, select `public.custom_access_token_hook` and set JWT expiry to `900–3600` seconds.
+5. **Create the First Admin:** Create your admin user in **Authentication -> Users**, then insert their row into `public.profiles` with `role = 'admin'`, `is_active = true`, `must_change_password = false`.
+6. **Configure `.env.local`:** Fill in `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, set `NEXT_PUBLIC_DATA_MODE=supabase`, and use the Supavisor transaction pooler (`port 6543`) for `DATABASE_URL`.
 
 ---
 
@@ -130,7 +137,7 @@ See [`supabase/README.md`](./supabase/README.md) for the step-by-step setup chec
 │   │   ├── types.ts           # Shared domain TypeScript interfaces
 │   │   └── validation.ts      # Zod schemas & price sanity checks
 │   └── middleware.ts          # Session & JWT claims enforcement in supabase mode
-├── supabase/                  # SQL migrations, seed data & setup guide
+├── supabase/                  # SQL migrations & seed data
 ├── plot-app-plan-and-architecture.md
 └── .env.example
 ```
